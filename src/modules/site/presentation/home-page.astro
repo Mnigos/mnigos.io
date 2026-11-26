@@ -27,22 +27,9 @@ const rowValue = 'whitespace-nowrap text-right text-dim max-xs:text-left'
 ---
 
 <Layout title={HOME_PAGE.title} description={HOME_PAGE.description} image="/og/home.png">
-  <section class="grid grid-cols-aside items-end gap-x-7 gap-y-3.5 pb-7 max-xs:grid-cols-1">
+  <section class="pb-7">
     <div class="max-w-lede text-lede text-dim">
       <h1 class="inline font-bold text-ink">{PROFILE.name}.</h1>{' '}{PROFILE.intro}
-    </div>
-    <div class="flex flex-wrap gap-1.5 pb-0.75">
-      {
-        PROFILE.links.map(({ label, url }) => (
-          <a
-            href={url}
-            {...newTab(url)}
-            class="border border-line-strong px-2.75 py-1.25 text-caption font-medium text-ink hover:border-accent hover:text-accent"
-          >
-            {label}
-          </a>
-        ))
-      }
     </div>
   </section>
 
