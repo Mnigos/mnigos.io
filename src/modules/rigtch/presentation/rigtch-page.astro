@@ -31,6 +31,7 @@ const today = new Date().toISOString().slice(0, 10)
     <h1 class="heading text-display xs:text-display-lg">{product.name}</h1>
     <OpenProductButton />
     <p class="col-span-full mt-1 max-w-intro text-lede text-body">{product.summary}</p>
+    <p class="col-span-full max-w-intro text-copy text-dim">{product.whatIDo}</p>
   </div>
 
   <div class="mt-6.5">
@@ -59,10 +60,6 @@ const today = new Date().toISOString().slice(0, 10)
         ))
       }
     </ul>
-  </RigtchSection>
-
-  <RigtchSection heading={RIGTCH_PAGE.whatIDoHeading}>
-    <p class="max-w-measure text-copy text-body">{product.whatIDo}</p>
   </RigtchSection>
 
   <RigtchSection heading={RIGTCH_PAGE.historyHeading}>
