@@ -7,6 +7,7 @@ import { loadContributionYears } from '../../contributions/infrastructure/contri
 import { loadRigtchFmCommitYears } from '../../contributions/infrastructure/rigtch-fm-commits.client'
 import WeeklyStrip from '../../contributions/presentation/weekly-strip.astro'
 import { PROFILE } from '../../profile/content/profile.content'
+import { formatMonth } from '../../profile/domain/profile-format.helper'
 import ProductFacts from '../../profile/presentation/product-facts.astro'
 import Layout from '../../site/presentation/layout.astro'
 import { WORK_PAGE } from '../content/work-page.content'
@@ -27,6 +28,7 @@ const today = new Date().toISOString().slice(0, 10)
   <WorkSection
     heading={product.name}
     url={product.url}
+    aside={`${formatMonth(product.history[0].month.value)} to now`}
     subheading={product.tagline}
   >
     <WeeklyStrip

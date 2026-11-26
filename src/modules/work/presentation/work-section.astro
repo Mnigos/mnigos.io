@@ -2,7 +2,7 @@
 interface Props {
   heading: string
   url?: string
-  aside?: string
+  aside: string
   subheading?: string
 }
 
@@ -23,7 +23,7 @@ const { heading, url, aside, subheading } = Astro.props
         )
       }
     </h2>
-    {aside && <span class="numeric text-caption/5.25 whitespace-nowrap text-dim">{aside}</span>}
+    <span class="numeric text-caption/5.25 whitespace-nowrap text-dim">{aside}</span>
     {subheading && <span class="col-span-full text-title text-dim">{subheading}</span>}
   </div>
   <slot />
