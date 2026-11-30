@@ -238,6 +238,7 @@ describe('refresh-contributions day detail', () => {
 				truncated,
 			})
 			await refreshWithToken()
+			expect(writeGitHub).toHaveBeenCalledTimes(1)
 			if (truncated) expect(writeDetail).not.toHaveBeenCalled()
 			else
 				expect(writeDetail).toHaveBeenCalledWith(
