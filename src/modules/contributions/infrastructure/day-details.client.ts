@@ -90,6 +90,7 @@ export function getPageQuery(field: PageRequest['field']) {
 export const HISTORY_QUERY = `query ($id: ID!, $author: ID!, $since: GitTimestamp!, $until: GitTimestamp!, $after: String) {
 	node(id: $id) {
 		... on Repository {
+			isPrivate
 			defaultBranchRef {
 				target {
 					... on Commit {
@@ -109,7 +110,7 @@ export const HISTORY_QUERY = `query ($id: ID!, $author: ID!, $since: GitTimestam
 	}
 }`
 
-function assertPublic(repositories: readonly Repository[]) {
+function assertPublic(repositories: readonly Pick<Repository, 'isPrivate'>[]) {
 	if (repositories.some(({ isPrivate }) => isPrivate))
 		throw new GitHubContributionsError(
 			'GitHub day details: a private repository is in a public list, nothing was written'
@@ -331,6 +332,8 @@ async function fetchHistoryPages(
 			after: cursor,
 		}
 	)
+	if (data.node) assertPublic([data.node])
+
 	const history = data.node?.defaultBranchRef?.target?.history
 
 	if (!history) return []

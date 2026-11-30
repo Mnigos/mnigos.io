@@ -55,6 +55,7 @@ export interface HistoryNode {
 
 export interface HistoryQuery {
 	node: {
+		isPrivate: boolean
 		defaultBranchRef: {
 			target: { history?: Connection<HistoryNode> } | null
 		} | null

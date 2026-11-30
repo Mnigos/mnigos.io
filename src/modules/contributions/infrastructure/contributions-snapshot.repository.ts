@@ -79,6 +79,10 @@ export async function readDayDetailSnapshot(path: string) {
 		: { repositories: {}, days: {} }
 }
 
+function sortEntries<TValue>(record: Readonly<Record<string, TValue>>) {
+	return Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b))
+}
+
 function formatEntries(entries: [string, unknown][]) {
 	return entries.length === 0
 		? '{}'
@@ -91,7 +95,7 @@ export async function writeDayDetailSnapshot(
 	{ repositories, days }: DayDetailYear
 ) {
 	const json =
-		`{\n  "repositories": ${formatEntries(Object.entries(repositories))},\n  "days": ${formatEntries(Object.entries(days))}\n}\n`.replace(
+		`{\n  "repositories": ${formatEntries(sortEntries(repositories))},\n  "days": ${formatEntries(sortEntries(days).map(([date, day]) => [date, Object.fromEntries(sortEntries(day))]))}\n}\n`.replace(
 			DASH_PATTERN,
 			dash => `\\u${dash.codePointAt(0)?.toString(16) ?? ''}`
 		)
