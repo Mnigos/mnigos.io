@@ -11,7 +11,6 @@ import {
 	toCountNodes,
 } from './day-panel-render.helper'
 
-/** `days[i]` is the cell of Jan 1 + `i` days, up to today. */
 interface YearStrip {
 	year: number
 	root: HTMLElement
@@ -60,7 +59,6 @@ async function fetchYear(year: number) {
 	return panels
 }
 
-/** One request per year; a failed one is forgotten so the next open tries again. */
 async function loadYear(year: number) {
 	const request = years.get(year) ?? fetchYear(year)
 
@@ -96,7 +94,6 @@ function getNeighbour(
 		: undefined
 }
 
-/** The strip's one tab stop, named by its tooltip text because a cell has no text of its own. */
 function setTabStop({ root, days }: YearStrip, index: number) {
 	const current = root.querySelector('[data-date][tabindex]')
 	const cell = days[index]
@@ -263,7 +260,6 @@ function onStripKeyDown(
 	strip.days[next]?.focus()
 }
 
-/** Makes each year strip one tab stop on its latest day and opens the day detail on click, tap, Enter or Space. */
 export function initDayPanel() {
 	const state: DayPanelState = {
 		panel: cloneTemplate('panel'),
