@@ -1,4 +1,9 @@
-import type { DayCommit, OpenedPullRequest } from './day-detail.schemas'
+import type {
+	DayCommit,
+	OpenedPullRequest,
+	RepositoryDayCounts,
+} from './day-detail.schemas'
+
 /** `counts[i]` is the count on Jan 1 + `i` days (UTC) and covers the whole year, future days as 0. */
 export interface ContributionYear {
 	year: number
@@ -112,3 +117,45 @@ export interface DatedCommit {
 export interface FetchedHistory extends HistoryWindow {
 	commits: DatedCommit[]
 }
+
+export type GitLabKind =
+	| 'pushes'
+	| 'mergeRequestsOpened'
+	| 'mergeRequestsMerged'
+	| 'approvals'
+	| 'issuesOpened'
+	| 'issuesClosed'
+	| 'comments'
+	| 'other'
+
+/** Full oid and first line of the message. */
+export type DayPanelCommit = readonly [string, string]
+
+/** `title` and `opened` are missing for a pull request someone else opened. */
+export interface DayPanelPullRequest {
+	number: number
+	title?: string
+	opened?: string
+	commits: DayPanelCommit[]
+}
+
+export interface DayPanelRepository {
+	name: string
+	counts: RepositoryDayCounts
+	pullRequests: DayPanelPullRequest[]
+	earlierPullRequests: DayPanelPullRequest[]
+	commits: DayPanelCommit[]
+}
+
+/** What the day detail shows below its header; without `splitUnavailable` the lines add up to the day's count. */
+export interface DayPanel {
+	repositories: DayPanelRepository[]
+	rigtchFm?: { commits: number; pullRequests: number }
+	otherPrivate?: number
+	splitUnavailable?: true
+	/** Non-zero GitLab event counts by `GitLabKind`. */
+	gitLab?: Readonly<Record<string, number>>
+}
+
+/** Day panels by ISO date, for the days with anything to show. */
+export type DayPanelYear = Record<string, DayPanel>

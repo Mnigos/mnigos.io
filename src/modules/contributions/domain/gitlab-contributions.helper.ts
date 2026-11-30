@@ -1,33 +1,27 @@
 import type {
 	ContributionYear,
 	GitLabEventCounts,
+	GitLabKind,
 	GitLabEventDays,
 } from './contribution.types'
 import { getDayOfYear } from './iso-date.helper'
 
-export function getGitLabContributionCount(events: GitLabEventCounts) {
-	const [
-		pushes,
-		,
-		mergeRequestsOpened,
-		mergeRequestsMerged,
-		approvals,
-		issuesOpened,
-		issuesClosed,
-		comments,
-		,
-		other,
-	] = events
+/** Snapshot columns of the GitLab events that count, by kind; commits and branch deletions do not. */
+export const GITLAB_KIND_COLUMNS = {
+	pushes: 0,
+	mergeRequestsOpened: 2,
+	mergeRequestsMerged: 3,
+	approvals: 4,
+	issuesOpened: 5,
+	issuesClosed: 6,
+	comments: 7,
+	other: 9,
+} as const satisfies Record<GitLabKind, number>
 
-	return (
-		pushes +
-		mergeRequestsOpened +
-		mergeRequestsMerged +
-		approvals +
-		issuesOpened +
-		issuesClosed +
-		comments +
-		other
+export function getGitLabContributionCount(events: GitLabEventCounts) {
+	return Object.values(GITLAB_KIND_COLUMNS).reduce<number>(
+		(sum, column) => sum + (events[column] ?? 0),
+		0
 	)
 }
 
