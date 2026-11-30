@@ -66,14 +66,24 @@ describe('addGitLabContributions', () => {
 		counts2024[365] = 32
 		const counts2025 = Array.from({ length: 365 }, () => 5)
 		counts2025[0] = 36
+		const gitLab2023 = Array.from({ length: 365 }, () => 0)
+		gitLab2023[364] = 37
+		const gitLab2024 = Array.from({ length: 366 }, () => 0)
+		gitLab2024[0] = 11
+		gitLab2024[58] = 13
+		gitLab2024[59] = 19
+		gitLab2024[60] = 23
+		gitLab2024[365] = 29
+		const gitLab2025 = Array.from({ length: 365 }, () => 0)
+		gitLab2025[0] = 31
 
 		const combined = addGitLabContributions(years, days)
 
 		expect(combined).toEqual([
-			{ year: 2025, total: 1856, counts: counts2025 },
-			{ year: 2024, total: 1193, counts: counts2024 },
-			{ year: 2023, total: 767, counts: counts2023 },
-			years[3],
+			{ year: 2025, total: 1856, counts: counts2025, gitLabCounts: gitLab2025 },
+			{ year: 2024, total: 1193, counts: counts2024, gitLabCounts: gitLab2024 },
+			{ year: 2023, total: 767, counts: counts2023, gitLabCounts: gitLab2023 },
+			{ ...years[3], gitLabCounts: Array.from({ length: 365 }, () => 0) },
 		])
 		expect(years).toEqual(originalYears)
 		expect(days).toEqual(originalDays)
@@ -89,7 +99,7 @@ describe('addGitLabContributions', () => {
 			addGitLabContributions([{ year: 2024, total: 100, counts: [4] }], {
 				'2024-01-01': [7, 70, 0, 0, 0, 0, 0, 0, 700, 0],
 			})
-		).toEqual([{ year: 2024, total: 107, counts: [11] }])
+		).toEqual([{ year: 2024, total: 107, counts: [11], gitLabCounts: [7] }])
 	})
 
 	it('ignores days containing only commits and branch deletions', () => {
@@ -100,13 +110,15 @@ describe('addGitLabContributions', () => {
 				'2024-01-01': [0, 243, 0, 0, 0, 0, 0, 0, 6, 0],
 				'2024-01-02': [0, 7, 0, 0, 0, 0, 0, 0, 8, 0],
 			})
-		).toEqual(years)
+		).toEqual([{ ...years[0], gitLabCounts: [0, 0] }])
 	})
 
 	it('leaves every count and total unchanged when there are no GitLab days', () => {
 		const years = [{ year: 2025, total: 10, counts: [4, 6] }]
 
-		expect(addGitLabContributions(years, {})).toEqual(years)
+		expect(addGitLabContributions(years, {})).toEqual([
+			{ ...years[0], gitLabCounts: [0, 0] },
+		])
 	})
 
 	it('returns no years when there are no GitHub years', () => {
