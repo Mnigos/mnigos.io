@@ -1,6 +1,6 @@
 # Architecture
 
-A single Astro 7 package that builds a fully static site: every page, the sitemap and the RSS feed are rendered at build time into `dist/`. There is no server and no client framework. Rules: [AGENTS.md](AGENTS.md). Decisions: [docs/decisions](docs/decisions).
+A single Astro 7 package that builds a fully static site: every page, the sitemap and the RSS feed are rendered at build time into `dist/`. There is no server and no client framework; the home page ships one small script for the day detail ([ADR 0002](docs/decisions/0002-first-client-script-for-the-day-detail.md)). Rules: [AGENTS.md](AGENTS.md). Decisions: [docs/decisions](docs/decisions).
 
 ## Layout
 
@@ -25,7 +25,8 @@ Outside `src/modules/`, `src/` holds only `src/content.config.ts` with its spec,
 2. `infrastructure/` reads the outside world at build time: `blog/infrastructure/posts.query.ts` returns the published posts and the post paths with each post's neighbours. Other build-time reads, such as `fetch` or files, belong here too.
 3. `domain/` shapes the data with pure functions: `blog/domain/post.helper.ts` sorts posts newest first, formats their dates, counts reading time and finds each post's older and newer neighbour.
 4. `presentation/` renders it: `.astro` components wrap the content in `site/presentation/layout.astro`, and `blog/presentation/rss.handler.ts` builds the feed. Code blocks are highlighted at build time by Shiki with `blog/presentation/code-theme.config.ts`, whose colours are the site's CSS variables.
-5. `src/pages/` maps each URL to one of those components or handlers, and `astro build` writes static HTML, `rss.xml` and the sitemap into `dist/`.
+5. `src/pages/` maps each URL to one of those components or handlers, and `astro build` writes static HTML, `rss.xml`, the sitemap and the day detail files `contributions/<year>.json` into `dist/`.
+6. In the browser, only the home page runs a script: the day detail, which reads those JSON files ([Day detail](#day-detail)).
 
 ## Link previews
 
@@ -53,6 +54,11 @@ The home page grid and the yearly totals show GitHub and GitLab contributions ad
 - Removal: a repository that is no longer in any by-repository list, because it became private, was deleted or left the account, is removed from every stored day in the same run. A rename keeps the node id and only changes the name. When a list reaches 100 repositories GitHub may have cut it, so that run adds nothing from the lists: it looks up every stored repository by node id, drops the ones that are now private or gone, applies renames, keeps every other day as stored and adds a warning to the run summary. The busiest year, 2021, has 47.
 - Privacy: the queries select only the fields above, and a private repository in any list stops the run before anything is written. Logs show only fixed text, per-year totals and HTTP statuses, never a GraphQL error message, because those echo repository names.
 
+#### On the page
+
+- Endpoint: `src/pages/contributions/[year].json.ts` re-exports `contributions/presentation/day-panel.handler.ts`, which writes one file per grid year. `infrastructure/day-panel.query.ts` reads every day detail snapshot, the GitLab snapshot and the four rigtch.fm snapshots, and `domain/day-panel.helper.ts` turns them into what the panel shows per day: each public repository by name, largest first, with its counts, the pull requests opened that day with their commits, pull requests opened on another day that got commits that day (title and opened date when the account opened them, the number alone otherwise), and loose commits; then rigtch.fm commits and pull requests, the other private work and the non-zero GitLab event kinds. A day whose private rest would be negative carries `splitUnavailable` instead of the rigtch.fm and private lines. The grid's count per day comes from `loadContributionYears`, as on the grid. The files hold no counts the page does not show and nothing from the home page HTML: the home page carries only the panel templates.
+- Script: `presentation/day-panel.astro` holds the panel's `<template>`s and loads `day-panel.service.ts` ([ADR 0002](docs/decisions/0002-first-client-script-for-the-day-detail.md)). Each year strip is one tab stop; a click or tap picks the day nearest to the pointer, the year's JSON is fetched once, and the panel opens under that strip. The header (date, count, GitHub and GitLab split) comes from the cell's tooltip attributes, so a failed fetch still shows it with a note. Day cells are found as the strip's `[data-date]` elements in document order, the n-th being Jan 1 plus n days, so no cell carries a date attribute of its own.
+
 ### rigtch.fm commits and pull requests
 
 The rigtch.fm section on the work page and the `/rigtch` page show a strip of weekly commit counts from 2022-11-01 to the current week, on its own thresholds because weekly commit sums are far smaller than contribution sums. `loadRigtchFmCommitYears` in `contributions/infrastructure/rigtch-fm-commits.client.ts` adds up two committed snapshots that hold only dates and counts. These numbers stay out of the home page grid and the yearly totals. The day detail names rigtch.fm with its commit and pull request counts for the day, from the four snapshots below.
@@ -66,3 +72,4 @@ The rigtch.fm section on the work page and the `/rigtch` page show a strip of we
 ## Decision records
 
 - [0001: Naming and layering conventions](docs/decisions/0001-naming-and-layering-conventions.md)
+- [0002: First client script, for the day detail](docs/decisions/0002-first-client-script-for-the-day-detail.md)
