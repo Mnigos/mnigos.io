@@ -11,7 +11,7 @@ const entries = Object.entries(snapshot.days)
 describe('rigtch.fm archive commits snapshot', () => {
 	it('stores only its fetch date and commit days without email addresses', () => {
 		expect(Object.keys(snapshot).toSorted()).toEqual(['days', 'fetchedAt'])
-		expect(snapshot.fetchedAt).toBe('2026-11-25')
+		expect(snapshot.fetchedAt).toBe('2026-11-30')
 		expect(snapshotText).not.toContain('@')
 	})
 
@@ -43,7 +43,7 @@ describe('rigtch.fm archive commits snapshot', () => {
 	it.each([
 		{ year: 2022, expected: 206 },
 		{ year: 2023, expected: 507 },
-		{ year: 2024, expected: 1116 },
+		{ year: 2024, expected: 1107 },
 		{ year: 2025, expected: 1 },
 	])('adds up to $expected commits in $year', ({ year, expected }) => {
 		expect(
@@ -53,17 +53,17 @@ describe('rigtch.fm archive commits snapshot', () => {
 		).toBe(expected)
 	})
 
-	it('adds up to 1830 commits across all years', () => {
-		expect(entries.reduce((sum, [, count]) => sum + count, 0)).toBe(1830)
+	it('adds up to 1821 commits across all years', () => {
+		expect(entries.reduce((sum, [, count]) => sum + count, 0)).toBe(1821)
 	})
 
-	it('preserves all 1830 commits in weekly buckets from the first date through 2025', () => {
+	it('preserves all 1821 commits in weekly buckets from the first date through 2025', () => {
 		const weeks = getWeeklyTotals(getCommitYears([snapshot.days]), {
 			from: RIGTCH_FM_FIRST_WEEK,
 			to: '2025-12-31',
 		})
 
 		expect(weeks[0]?.weekStart).toBe('2022-11-01')
-		expect(weeks.reduce((sum, { total }) => sum + total, 0)).toBe(1830)
+		expect(weeks.reduce((sum, { total }) => sum + total, 0)).toBe(1821)
 	})
 })
