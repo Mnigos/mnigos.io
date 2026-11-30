@@ -68,6 +68,19 @@ function isTransient(error: unknown) {
 	return true
 }
 
+/** A `nodes(ids:)` lookup answers a deleted or hidden id with `null` plus a NOT_FOUND error, which is an answer, not a failure. */
+function isMissingNodesOnly<TData>(
+	error: unknown
+): error is GraphqlResponseError<TData> {
+	return (
+		error instanceof GraphqlResponseError &&
+		Boolean(error.data) &&
+		(error.errors ?? []).every(
+			({ type, path }) => type === 'NOT_FOUND' && path[0] === 'nodes'
+		)
+	)
+}
+
 /** Runs one GraphQL request, once more after a transient failure, and replaces any failure with a `GitHubContributionsError` that holds nothing from the response. */
 export async function requestGitHub<TData>(
 	request: typeof graphql,
@@ -79,6 +92,7 @@ export async function requestGitHub<TData>(
 	try {
 		return await request<TData>(query, variables)
 	} catch (error) {
+		if (isMissingNodesOnly<TData>(error)) return error.data
 		if (retries > 0 && isTransient(error))
 			return await requestGitHub(request, label, query, variables, retries - 1)
 		throw new GitHubContributionsError(`${label}: ${describeFailure(error)}`)

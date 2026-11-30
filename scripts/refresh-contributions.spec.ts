@@ -19,6 +19,7 @@ const fetchRepositories = vi.fn().mockResolvedValue({
 	truncated: false,
 })
 const fetchHistories = vi.fn().mockResolvedValue([])
+const fetchNames = vi.fn().mockResolvedValue({})
 const readDetail = vi.fn().mockResolvedValue({ repositories: {}, days: {} })
 const writeDetail = vi.fn().mockResolvedValue(false)
 const writeGitHub = vi.fn().mockResolvedValue(false)
@@ -90,6 +91,10 @@ beforeEach(() => {
 		})
 	)
 	vi.doMock(
+		'../src/modules/contributions/infrastructure/repository-visibility.client',
+		() => ({ fetchPublicRepositoryNames: fetchNames })
+	)
+	vi.doMock(
 		'../src/modules/contributions/infrastructure/rigtch-fm-commits.client',
 		() => ({
 			fetchRigtchFmCommitDays: fetchCommits,
@@ -120,6 +125,9 @@ afterEach(() => {
 		'../src/modules/contributions/infrastructure/contributions.client'
 	)
 	vi.doUnmock('../src/modules/contributions/infrastructure/day-details.client')
+	vi.doUnmock(
+		'../src/modules/contributions/infrastructure/repository-visibility.client'
+	)
 	vi.doUnmock(
 		'../src/modules/contributions/infrastructure/rigtch-fm-commits.client'
 	)
@@ -211,7 +219,7 @@ describe('refresh-contributions day detail', () => {
 	)
 
 	it.each([false, true])(
-		'purges absent repositories after complete lists and writes no day detail after a truncated one, truncated %s',
+		'purges absent repositories after complete lists and private or gone ones after a truncated one, truncated %s',
 		async truncated => {
 			const stored = {
 				repositories: {
@@ -223,7 +231,8 @@ describe('refresh-contributions day detail', () => {
 					'2025-01-02': { R_REMOVED: publicDay },
 				},
 			}
-			if (!truncated) readDetail.mockResolvedValueOnce(stored)
+			readDetail.mockResolvedValueOnce(stored)
+			fetchNames.mockResolvedValueOnce({ R_PUBLIC: 'fixture/renamed' })
 			fetchRepositories.mockResolvedValueOnce({
 				viewerId: 'VIEWER',
 				repositories: [publicRepository],
@@ -239,15 +248,13 @@ describe('refresh-contributions day detail', () => {
 			})
 			await refreshWithToken()
 			expect(writeGitHub).toHaveBeenCalledTimes(1)
-			if (truncated) expect(writeDetail).not.toHaveBeenCalled()
-			else
-				expect(writeDetail).toHaveBeenCalledWith(
-					expect.stringContaining('day-details-2025.snapshot.json'),
-					{
-						repositories: { R_PUBLIC: 'fixture/renamed' },
-						days: { '2025-01-01': { R_PUBLIC: publicDay } },
-					}
-				)
+			expect(writeDetail).toHaveBeenCalledWith(
+				expect.stringContaining('day-details-2025.snapshot.json'),
+				{
+					repositories: { R_PUBLIC: 'fixture/renamed' },
+					days: { '2025-01-01': { R_PUBLIC: publicDay } },
+				}
+			)
 			const lines = vi
 				.mocked(console.info)
 				.mock.calls.map(([line]) => String(line))
