@@ -17,8 +17,6 @@ export interface DayDetailMerge {
 	stored: RepositoryDays
 	histories: readonly FetchedHistory[]
 	publicIds: ReadonlySet<string>
-	/** Set when a list was truncated, so a repository missing from it may still be public. */
-	keepStored: boolean
 }
 
 const COLUMN_INDEX = {
@@ -137,13 +135,12 @@ function getFetchedCommits(histories: readonly FetchedHistory[]) {
 	return commits
 }
 
-/** Counts and pull requests come from the current run, commit lists from the fetched windows or else the stored run. Repositories outside `publicIds` are dropped unless `keepStored`. */
+/** Counts and pull requests come from the current run, commit lists from the fetched windows or else the stored run. Repositories outside `publicIds` are dropped. */
 export function mergeRepositoryDays({
 	current,
 	stored,
 	histories,
 	publicIds,
-	keepStored,
 }: DayDetailMerge) {
 	const fetched = getFetchedCommits(histories)
 	const merged: Record<string, Record<string, RepositoryDay>> = {}
@@ -170,9 +167,7 @@ export function mergeRepositoryDays({
 							? (fetched[date]?.[repositoryId] ?? [])
 							: (before?.commits ?? []),
 					}
-				: keepStored
-					? before
-					: undefined
+				: undefined
 
 			if (day && hasContent(day)) {
 				merged[date] ??= {}

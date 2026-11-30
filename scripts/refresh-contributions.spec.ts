@@ -211,7 +211,7 @@ describe('refresh-contributions day detail', () => {
 	)
 
 	it.each([false, true])(
-		'purges absent repositories only after complete lists, truncated %s',
+		'purges absent repositories after complete lists and writes no day detail after a truncated one, truncated %s',
 		async truncated => {
 			const stored = {
 				repositories: {
@@ -223,7 +223,7 @@ describe('refresh-contributions day detail', () => {
 					'2025-01-02': { R_REMOVED: publicDay },
 				},
 			}
-			readDetail.mockResolvedValueOnce(stored)
+			if (!truncated) readDetail.mockResolvedValueOnce(stored)
 			fetchRepositories.mockResolvedValueOnce({
 				viewerId: 'VIEWER',
 				repositories: [publicRepository],
@@ -238,21 +238,15 @@ describe('refresh-contributions day detail', () => {
 				truncated,
 			})
 			await refreshWithToken()
-			expect(writeDetail).toHaveBeenCalledWith(
-				expect.stringContaining('day-details-2025.snapshot.json'),
-				truncated
-					? {
-							repositories: {
-								R_PUBLIC: 'fixture/renamed',
-								R_REMOVED: 'fixture/removed',
-							},
-							days: stored.days,
-						}
-					: {
-							repositories: { R_PUBLIC: 'fixture/renamed' },
-							days: { '2025-01-01': { R_PUBLIC: publicDay } },
-						}
-			)
+			if (truncated) expect(writeDetail).not.toHaveBeenCalled()
+			else
+				expect(writeDetail).toHaveBeenCalledWith(
+					expect.stringContaining('day-details-2025.snapshot.json'),
+					{
+						repositories: { R_PUBLIC: 'fixture/renamed' },
+						days: { '2025-01-01': { R_PUBLIC: publicDay } },
+					}
+				)
 			const lines = vi
 				.mocked(console.info)
 				.mock.calls.map(([line]) => String(line))

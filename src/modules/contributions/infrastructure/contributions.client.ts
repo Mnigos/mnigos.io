@@ -56,16 +56,31 @@ function describeFailure(error: unknown) {
 	return 'request failed'
 }
 
-/** Runs one GraphQL request and replaces any failure with a `GitHubContributionsError` that holds nothing from the response. */
+/** A 5xx or a dropped connection is worth one more try; a GraphQL error or a 4xx is not. */
+function isTransient(error: unknown) {
+	if (error instanceof GraphqlResponseError) return false
+	if (
+		error instanceof Error &&
+		'status' in error &&
+		typeof error.status === 'number'
+	)
+		return error.status >= 500
+	return true
+}
+
+/** Runs one GraphQL request, once more after a transient failure, and replaces any failure with a `GitHubContributionsError` that holds nothing from the response. */
 export async function requestGitHub<TData>(
 	request: typeof graphql,
 	label: string,
 	query: string,
-	variables: RequestParameters
-) {
+	variables: RequestParameters,
+	retries = 1
+): Promise<TData> {
 	try {
 		return await request<TData>(query, variables)
 	} catch (error) {
+		if (retries > 0 && isTransient(error))
+			return await requestGitHub(request, label, query, variables, retries - 1)
 		throw new GitHubContributionsError(`${label}: ${describeFailure(error)}`)
 	}
 }
