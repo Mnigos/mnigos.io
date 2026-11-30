@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { DayTooltipCopy } from './contribution.types'
-import { getDayTooltip } from './day-tooltip.helper'
+import {
+	fillTemplate,
+	formatShortDate,
+	getDayTooltip,
+} from './day-tooltip.helper'
 
 const copy: DayTooltipCopy = {
 	contributionsOne: '{n} contribution',
@@ -79,4 +83,33 @@ describe('getDayTooltip', () => {
 			).toBeUndefined()
 		}
 	)
+})
+
+describe('fillTemplate', () => {
+	it('replaces every known placeholder with grouped numbers while preserving missing placeholders', () => {
+		expect(
+			fillTemplate('{n} + {n}, GitHub {github}, GitLab {gitlab}, {missing}', {
+				n: 1234,
+				github: 0,
+				gitlab: 56_789,
+			})
+		).toBe('1,234 + 1,234, GitHub 0, GitLab 56,789, {missing}')
+	})
+
+	it('preserves plain text when no values are supplied', () => {
+		expect(fillTemplate('No contributions', {})).toBe('No contributions')
+	})
+})
+
+describe('formatShortDate', () => {
+	it.each([
+		['2026-11-24', '2026-11-30', '24 Nov'],
+		['2025-11-24', '2026-11-30', '24 Nov 2025'],
+		['2024-02-29', '2024-03-01', '29 Feb'],
+		['2026-09-01', '2026-11-30', '1 Sep'],
+		['2025-12-31', '2026-01-01', '31 Dec 2025'],
+		['2026-01-01', '2025-12-31', '1 Jan 2026'],
+	])('formats %s relative to %s as %s', (date, day, expected) => {
+		expect(formatShortDate(date, day)).toBe(expected)
+	})
 })
