@@ -1,6 +1,6 @@
 ---
-import { PROFILE } from '../../profile/content/profile.content'
 import { DAY_PANEL_COPY } from '../content/contribution-copy.content'
+import { RIGTCH_FM_REPOSITORY } from '../domain/rigtch-fm-commits.constants'
 
 const copy = DAY_PANEL_COPY
 const button =
@@ -11,7 +11,7 @@ const counts =
 const link = 'focus-visible:outline-2 focus-visible:outline-accent'
 const lines = [
   { template: 'repository-line', name: '', style: 'font-semibold text-ink' },
-  { template: 'rigtch', name: PROFILE.product.name, label: copy.privateLabel, style: 'text-body' },
+  { template: 'rigtch', name: RIGTCH_FM_REPOSITORY, label: copy.privateLabel, style: 'text-body' },
   { template: 'private', name: copy.otherPrivateWork, style: 'text-dim' },
   { template: 'gitlab', name: copy.gitLabLine, note: copy.gitLabNote, style: 'text-body' },
 ]
