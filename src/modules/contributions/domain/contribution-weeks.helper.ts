@@ -41,7 +41,7 @@ export function splitYearIntoSegments(
 
 /** Week columns of seven weekday cells (Sunday first); days after `today` are `future`. */
 export function getYearWeeks(
-	{ year, counts }: ContributionYear,
+	{ year, counts, gitLabCounts }: ContributionYear,
 	today: string
 ): ContributionCell[][] {
 	const jan1Weekday = getJan1Weekday(year)
@@ -57,7 +57,13 @@ export function getYearWeeks(
 
 			if (date > today) return { kind: 'future' }
 
-			return { kind: 'day', date, count, level: getContributionLevel(count) }
+			return {
+				kind: 'day',
+				date,
+				count,
+				gitLabCount: gitLabCounts?.[dayOfYear],
+				level: getContributionLevel(count),
+			}
 		})
 	)
 }

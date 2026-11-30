@@ -1,6 +1,8 @@
 ---
+import { CONTRIBUTION_COPY } from '../../contributions/content/contribution-copy.content'
 import { getYearWeeks } from '../../contributions/domain/contribution-weeks.helper'
 import type { ContributionYear } from '../../contributions/domain/contribution.types'
+import { getDayTooltip } from '../../contributions/domain/day-tooltip.helper'
 import ContributionCell from '../../contributions/presentation/contribution-cell.astro'
 import { PROFILE } from '../../profile/content/profile.content'
 import { getJobSegments } from '../domain/job-segments.helper'
@@ -15,9 +17,6 @@ const { year, total } = contributionYear
 
 const weeks = getYearWeeks(contributionYear, today)
 const segments = getJobSegments(year, PROFILE.jobs)
-
-const formatTitle = (count: number, date: string) =>
-  `${count} ${count === 1 ? 'contribution' : 'contributions'} on ${date}`
 ---
 
 <div class="grid grid-cols-year items-end gap-3 max-xs:grid-cols-1 max-xs:gap-1">
@@ -34,15 +33,20 @@ const formatTitle = (count: number, date: string) =>
             {label?.role && ` · ${label.role}`}
           </div>
           <div class="grid auto-cols-fr grid-flow-col gap-0.5">
-            {weeks.slice(fromWeek, toWeek).map(week => (
-              <div class="grid grid-rows-7 gap-0.5">
+            {weeks.slice(fromWeek, toWeek).map((week, index) => (
+              <div
+                class:list={[
+                  'grid grid-rows-7 gap-0.5',
+                  { 'tooltips-left': (fromWeek + index) * 2 >= weeks.length },
+                ]}
+              >
                 {week.map(cell => {
                   if (cell.kind === 'outside') return <div class="aspect-square" />
                   if (cell.kind === 'future') return <ContributionCell level={0} />
                   return (
                     <ContributionCell
                       level={cell.level}
-                      title={formatTitle(cell.count, cell.date)}
+                      tooltip={getDayTooltip(cell, CONTRIBUTION_COPY)}
                     />
                   )
                 })}

@@ -31,7 +31,7 @@ export function getGitLabContributionCount(events: GitLabEventCounts) {
 	)
 }
 
-/** Adds each GitLab day to the GitHub count on the same date and raises that year's total by the same amount. */
+/** Adds each GitLab day to the GitHub count on the same date, keeps the GitLab part in `gitLabCounts` and raises that year's total by the same amount. */
 export function addGitLabContributions(
 	years: readonly ContributionYear[],
 	gitLabDays: GitLabEventDays
@@ -46,13 +46,18 @@ export function addGitLabContributions(
 					[getDayOfYear(date), getGitLabContributionCount(events)] as const
 			)
 		const merged = [...counts]
+		const gitLabCounts = counts.map(() => 0)
 
-		for (const [dayOfYear, count] of added) merged[dayOfYear] += count
+		for (const [dayOfYear, count] of added) {
+			merged[dayOfYear] += count
+			gitLabCounts[dayOfYear] += count
+		}
 
 		return {
 			year,
 			total: added.reduce((sum, [, count]) => sum + count, total),
 			counts: merged,
+			gitLabCounts,
 		}
 	})
 }

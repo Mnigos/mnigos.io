@@ -288,6 +288,99 @@
 	}
 }
 
+/* Day tooltip from the cell's data attributes: ::before is the panel with the count, ::after writes the date and the split over it. */
+[data-date] {
+	--tooltip-width: calc(var(--spacing) * 46);
+	--tooltip-line: calc(var(--spacing) * 5);
+	--tooltip-gap: calc(var(--spacing) * 2);
+	--tooltip-padding: calc(var(--spacing) * 3);
+	--tooltip-padding-bottom: calc(var(--spacing) * 2.25);
+	--tooltip-panel-inset: calc(var(--spacing) * -1.5);
+	--tooltip-text-inset: calc(
+		var(--tooltip-panel-inset) + 1px + var(--tooltip-padding)
+	);
+
+	&::before,
+	&::after {
+		display: none;
+		position: absolute;
+		white-space: pre;
+		pointer-events: none;
+	}
+
+	&::before {
+		content: attr(data-count);
+		bottom: calc(100% + var(--tooltip-gap));
+		left: var(--tooltip-panel-inset);
+		width: var(--tooltip-width);
+		padding: calc(var(--spacing) * 6.75) var(--tooltip-padding)
+			var(--tooltip-padding-bottom);
+		border: 1px solid var(--color-line-strong);
+		background: var(--color-code);
+		font: 600 var(--text-title-compact) / var(--tooltip-line) var(--font-sans);
+		color: var(--color-ink);
+	}
+
+	&::after {
+		content: attr(data-date);
+		bottom: calc(
+			100% + var(--tooltip-gap) + 1px + var(--tooltip-padding-bottom) +
+				var(--tooltip-line)
+		);
+		left: var(--tooltip-text-inset);
+		width: calc(var(--tooltip-width) - 2px - 2 * var(--tooltip-padding));
+		font: 400 var(--text-micro) / var(--tooltip-line) var(--font-mono);
+		font-stretch: 80%;
+		color: var(--color-dim);
+	}
+
+	&[data-split]::before {
+		padding-bottom: calc(var(--tooltip-padding-bottom) + var(--tooltip-line));
+	}
+
+	&[data-split]::after {
+		content: attr(data-date) '\A\A' attr(data-split);
+		bottom: calc(
+			100% + var(--tooltip-gap) + 1px + var(--tooltip-padding-bottom)
+		);
+	}
+
+	.tooltips-left > & {
+		&::before {
+			left: auto;
+			right: var(--tooltip-panel-inset);
+		}
+
+		&::after {
+			left: auto;
+			right: var(--tooltip-text-inset);
+		}
+	}
+
+	&:focus-visible {
+		position: relative;
+
+		&::before,
+		&::after {
+			display: block;
+		}
+	}
+
+	/* Touch screens fire :hover on tap, and a tap must not leave a tooltip behind. */
+	@media (hover: hover) {
+		&:hover {
+			position: relative;
+			outline: 1px solid var(--color-ink);
+			outline-offset: 1px;
+
+			&::before,
+			&::after {
+				display: block;
+			}
+		}
+	}
+}
+
 .prose {
 	max-width: 34em;
 	padding-top: 28px;

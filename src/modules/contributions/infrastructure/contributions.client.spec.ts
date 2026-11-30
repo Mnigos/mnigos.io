@@ -1,6 +1,7 @@
 import { inspect } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ContributionYear } from '../domain/contribution.types'
+import { addDays } from '../domain/iso-date.helper'
 import { fetchContributionYears } from './contributions.client'
 import snapshot from './contributions.snapshot.json'
 import gitLabEvents from './gitlab-events.snapshot.json'
@@ -23,17 +24,15 @@ const gitLabDailyCounts = new Map(
 
 function expectedCombinedYear(gitHubYear: ContributionYear) {
 	const { year, total, counts } = gitHubYear
+	const gitLabCounts = counts.map(
+		(_, index) => gitLabDailyCounts.get(addDays(`${year}-01-01`, index)) ?? 0
+	)
 
 	return {
 		year,
 		total: total + (gitLabYearTotals[year] ?? 0),
-		counts: counts.map((count, index) => {
-			const date = new Date(Date.UTC(year, 0, index + 1))
-				.toISOString()
-				.slice(0, 10)
-
-			return count + (gitLabDailyCounts.get(date) ?? 0)
-		}),
+		counts: counts.map((count, index) => count + (gitLabCounts[index] ?? 0)),
+		gitLabCounts,
 	}
 }
 
