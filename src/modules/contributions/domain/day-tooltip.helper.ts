@@ -4,16 +4,20 @@ import type {
 	DayTooltipCopy,
 } from './contribution.types'
 
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-	weekday: 'short',
-	day: 'numeric',
-	month: 'short',
-	year: 'numeric',
-	timeZone: 'UTC',
-})
 const numberFormat = new Intl.NumberFormat('en-US')
 
+/** Built on first use, so the browser bundle that only fills templates never constructs it. */
+let dateFormat: Intl.DateTimeFormat | undefined
+
 function getDateParts(date: string) {
+	dateFormat ??= new Intl.DateTimeFormat('en-US', {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
+
 	return Object.fromEntries(
 		dateFormat
 			.formatToParts(new Date(date))
