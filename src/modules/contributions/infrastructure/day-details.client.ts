@@ -25,7 +25,6 @@ import type {
 	YearRange,
 } from './day-details.client.types'
 
-/** GitHub caps every by-repository list at this many repositories. */
 const MAX_REPOSITORIES = 100
 const BY_REPOSITORY = [
 	{
@@ -66,7 +65,6 @@ function getFieldSelection(field: PageRequest['field'], after: string): string {
 	return `${field}(maxRepositories: ${MAX_REPOSITORIES}) { ${REPOSITORY} contributions(first: 100${after}) { ${PAGE} nodes { ${node} } } }`
 }
 
-/** Every by-repository list of one year and the repositories created in it. */
 export const COLLECTION_QUERY = `query ($from: DateTime!, $to: DateTime!) {
 	viewer {
 		id
@@ -278,7 +276,6 @@ function createRequest(token: string) {
 	return graphql.defaults({ headers: { authorization: `bearer ${token}` } })
 }
 
-/** The calendar-aligned public contributions of every year from 2021, by repository. Throws without writing anything when a private repository shows up. */
 export async function fetchRepositoryContributions(token: string) {
 	const request = createRequest(token)
 	const years = await Promise.all(
@@ -367,7 +364,6 @@ async function fetchHistories(
 	]
 }
 
-/** The viewer's commits on the default branch around each window, dated by their author date in Europe/Warsaw. */
 export async function fetchCommitHistories(
 	windows: readonly HistoryWindow[],
 	viewerId: string,
