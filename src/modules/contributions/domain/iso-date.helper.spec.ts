@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, getDayOfYear, getDaysInYear } from './iso-date.helper'
+import {
+	addDays,
+	getDayOfYear,
+	getDaysInYear,
+	getWarsawDate,
+} from './iso-date.helper'
 
 describe('addDays', () => {
 	it.each([
@@ -38,5 +43,28 @@ describe('getDaysInYear', () => {
 		[2100, 365],
 	])('counts %i as %i days', (year, expected) => {
 		expect(getDaysInYear(year)).toBe(expected)
+	})
+})
+
+describe('getWarsawDate', () => {
+	it.each([
+		['2026-01-15T22:59:59Z', '2026-01-15'],
+		['2026-01-15T23:00:00Z', '2026-01-16'],
+		['2026-07-15T21:59:59Z', '2026-07-15'],
+		['2026-07-15T22:00:00Z', '2026-07-16'],
+		['2026-03-29T00:59:59Z', '2026-03-29'],
+		['2026-03-29T01:00:00Z', '2026-03-29'],
+		['2026-03-28T22:30:00Z', '2026-03-28'],
+		['2026-03-29T22:30:00Z', '2026-03-30'],
+		['2026-10-25T00:59:59Z', '2026-10-25'],
+		['2026-10-25T01:00:00Z', '2026-10-25'],
+		['2026-10-24T22:30:00Z', '2026-10-25'],
+		['2026-10-25T22:30:00Z', '2026-10-25'],
+		['2026-12-31T22:59:59Z', '2026-12-31'],
+		['2026-12-31T23:00:00Z', '2027-01-01'],
+		['2026-07-16T00:15:00+03:00', '2026-07-15'],
+	])('buckets %s on Warsaw date %s', (instant, expected) => {
+		expect(getWarsawDate(instant)).toBe(expected)
+		expect(getWarsawDate(new Date(instant))).toBe(expected)
 	})
 })
