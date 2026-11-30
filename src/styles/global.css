@@ -167,6 +167,20 @@
 	grid-template-columns: minmax(6rem, max-content) 1fr;
 }
 
+/* Day detail lines: chevron, name and counts; on phones the counts go under the name. */
+@utility grid-cols-panel-row {
+	grid-template-columns: 1.125rem 1fr auto;
+
+	@variant max-xs {
+		grid-template-columns: 1rem 1fr;
+	}
+}
+
+/* Day detail items: pull request number or commit SHA, title, opened date. */
+@utility grid-cols-panel-item {
+	grid-template-columns: 3.875rem 1fr auto;
+}
+
 @utility bullet {
 	position: relative;
 	padding-left: calc(var(--spacing) * 4);
@@ -381,6 +395,22 @@
 			}
 		}
 	}
+
+	/* The day the open detail shows, and the keyboard focus on top of it. */
+	&[data-picked] {
+		position: relative;
+		outline: 2px solid var(--color-ink);
+		outline-offset: 1px;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 1px;
+	}
+}
+
+summary::-webkit-details-marker {
+	display: none;
 }
 
 .prose {
