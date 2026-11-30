@@ -2,6 +2,7 @@
 import { sortNewestFirst } from '../../blog/domain/post.helper'
 import { getPublishedPosts } from '../../blog/infrastructure/posts.query'
 import ContributionCell from '../../contributions/presentation/contribution-cell.astro'
+import DayPanel from '../../contributions/presentation/day-panel.astro'
 import { loadContributionYears } from '../../contributions/infrastructure/contributions.client'
 import { PROFILE } from '../../profile/content/profile.content'
 import { formatFactValue } from '../../profile/domain/profile-format.helper'
@@ -51,6 +52,7 @@ const rowValue = 'whitespace-nowrap text-right text-dim max-xs:text-left'
         <YearStrip contributionYear={contributionYear} today={today} />
       ))
     }
+    <DayPanel />
   </section>
   <div
     class="mt-3.5 ml-18.5 flex items-center gap-1.25 text-caption/4.75 text-faint max-xs:ml-0"

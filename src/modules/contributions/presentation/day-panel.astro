@@ -1,0 +1,108 @@
+---
+import { PROFILE } from '../../profile/content/profile.content'
+import { DAY_PANEL_COPY } from '../content/contribution-copy.content'
+
+const copy = DAY_PANEL_COPY
+const button =
+  'grid size-9 place-items-center -ml-px border border-line-strong text-dim hover:relative hover:border-accent hover:text-accent focus-visible:relative focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-40 max-xs:size-11'
+const row = 'grid grid-cols-panel-row items-baseline gap-x-4 pt-2.5 pb-2.25'
+const counts =
+  'text-right text-caption whitespace-nowrap text-dim max-xs:col-start-2 max-xs:text-left max-xs:whitespace-normal'
+const link = 'focus-visible:outline-2 focus-visible:outline-accent'
+const lines = [
+  { template: 'repository-line', name: '', style: 'font-semibold text-ink' },
+  { template: 'rigtch', name: PROFILE.product.name, label: copy.privateLabel, style: 'text-body' },
+  { template: 'private', name: copy.otherPrivateWork, style: 'text-dim' },
+  { template: 'gitlab', name: copy.gitLabLine, note: copy.gitLabNote, style: 'text-body' },
+]
+const groups = [
+  { template: 'group-opened', text: copy.groupPullRequestsOpened },
+  { template: 'group-earlier', text: copy.groupEarlierPullRequests },
+  { template: 'group-loose', text: copy.groupCommitsWithoutPullRequest },
+]
+---
+
+<template data-day-template="panel">
+  <section class="col-start-2 mt-0.5 border-t-2 border-ink max-xs:col-start-1">
+    <div class="flex items-center gap-4 pt-3 pb-3.25">
+      <div class="min-w-0 flex-1" aria-live="polite">
+        <h2 class="heading text-heading" data-slot="date"></h2>
+        <p class="mt-0.75 text-caption text-dim" data-slot="summary"></p>
+      </div>
+      <div class="flex">
+        <button type="button" class={button} data-action="previous" aria-label={copy.previousDay}>‹</button>
+        <button type="button" class={button} data-action="next" aria-label={copy.nextDay}>›</button>
+        <button type="button" class:list={[button, 'ml-2 max-xs:ml-1.5']} data-action="close" aria-label={copy.close}>✕</button>
+      </div>
+    </div>
+    <div data-slot="rows"></div>
+  </section>
+</template>
+
+<template data-day-template="repository">
+  <details class="group border-t border-line">
+    <summary class:list={[row, 'cursor-pointer list-none']}>
+      <span class="inline-block text-caption text-faint group-open:rotate-90 group-open:text-ink" aria-hidden="true">›</span>
+      <span class="text-title font-semibold text-ink hover:text-accent" data-slot="name"></span>
+      <span class={counts} data-slot="counts"></span>
+    </summary>
+    <div class="pb-1.5 pl-8.5 max-xs:pl-8" data-slot="items"></div>
+  </details>
+</template>
+
+{
+  lines.map(({ template, name, label, note, style }) => (
+    <template data-day-template={template}>
+      <div class:list={[row, 'border-t border-line']}>
+        <span />
+        <span class:list={['text-title', style]} data-slot="name">
+          {name}
+          {label && <span class="ml-2 text-micro text-faint">{label}</span>}
+        </span>
+        <span class={counts} data-slot="counts" />
+        {note && (
+          <div class="col-span-2 col-start-2 max-xs:col-span-1">
+            <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-caption text-dim" data-slot="items" />
+            <p class="mt-2 text-micro text-faint">{note}</p>
+          </div>
+        )}
+      </div>
+    </template>
+  ))
+}
+
+{
+  groups.map(({ template, text }) => (
+    <template data-day-template={template}>
+      <p class="mt-2.5 mb-1 text-micro text-faint">{text}</p>
+    </template>
+  ))
+}
+
+<template data-day-template="pull-request">
+  <div>
+    <a class:list={['group/link grid grid-cols-panel-item items-baseline gap-x-3 py-1 max-xs:grid-cols-1', link]} target="_blank" rel="noreferrer" data-slot="link">
+      <span class="numeric text-micro text-dim" data-slot="number"></span>
+      <span class="text-small text-body group-hover/link:text-accent" data-slot="title"></span>
+      <span class="numeric text-micro whitespace-nowrap text-faint" data-slot="opened"></span>
+    </a>
+    <div class="pl-18.5 max-xs:pl-3.5" data-slot="commits"></div>
+  </div>
+</template>
+
+<template data-day-template="commit">
+  <a class:list={['group/link grid grid-cols-panel-item items-baseline gap-x-3 py-px', link]} target="_blank" rel="noreferrer">
+    <span class="numeric text-micro text-faint group-hover/link:text-accent" data-slot="sha"></span>
+    <span class="truncate text-caption text-dim max-xs:whitespace-normal" data-slot="headline"></span>
+  </a>
+</template>
+
+<template data-day-template="note">
+  <p class="border-t border-line pt-2.5 pb-2.25 text-caption text-faint">{copy.noDetailForDay}</p>
+</template>
+
+<script>
+  import { initDayPanel } from './day-panel.service'
+
+  initDayPanel()
+</script>

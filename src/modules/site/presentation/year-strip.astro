@@ -19,7 +19,10 @@ const weeks = getYearWeeks(contributionYear, today)
 const segments = getJobSegments(year, PROFILE.jobs)
 ---
 
-<div class="grid grid-cols-year items-end gap-3 max-xs:grid-cols-1 max-xs:gap-1">
+<div
+  class="grid grid-cols-year items-end gap-3 max-xs:grid-cols-1 max-xs:gap-1"
+  data-year-strip={year}
+>
   <div class="pb-0.5 max-xs:flex max-xs:items-baseline max-xs:gap-2.5">
     <div class="heading text-figure leading-none">{year}</div>
     <div class="numeric mt-1.5 text-micro text-faint">{total.toLocaleString('en-US')}</div>
@@ -32,7 +35,7 @@ const segments = getJobSegments(year, PROFILE.jobs)
             {label && <b class="font-semibold text-ink">{label.company}</b>}
             {label?.role && ` · ${label.role}`}
           </div>
-          <div class="grid auto-cols-fr grid-flow-col gap-0.5">
+          <div class="grid auto-cols-fr grid-flow-col gap-0.5" data-weeks>
             {weeks.slice(fromWeek, toWeek).map((week, index) => (
               <div
                 class:list={[
