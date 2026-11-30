@@ -3,7 +3,7 @@ import {
 	DAY_PANEL_COPY as copy,
 } from '../content/contribution-copy.content'
 import type { DayPanelYear } from '../domain/contribution.types'
-import { addDays } from '../domain/iso-date.helper'
+import { addDays, getDayOfYear } from '../domain/iso-date.helper'
 import {
 	cloneTemplate,
 	getSlot,
@@ -20,6 +20,11 @@ interface YearStrip {
 interface PickedDay {
 	strip: YearStrip
 	index: number
+}
+
+/** TypeScript's DOM types lack the option that keeps a focus after a tap from drawing the tooltip. */
+interface CellFocusOptions extends FocusOptions {
+	focusVisible?: boolean
 }
 
 /** One panel moves between the strips, so the live header keeps announcing as days change. */
@@ -85,19 +90,26 @@ function getNeighbour(
 	{ strip, index }: PickedDay,
 	step: number
 ): PickedDay | undefined {
-	if (strip.days[index + step]) return { strip, index: index + step }
+	const date = addDays(`${strip.year}-01-01`, index + step)
+	const other = strips.find(
+		({ year, days }) => year === Number(date.slice(0, 4)) && days.length > 0
+	)
+	const target = other
+		? {
+				strip: other,
+				index: Math.min(getDayOfYear(date), other.days.length - 1),
+			}
+		: { strip, index: step > 0 ? strip.days.length - 1 : 0 }
 
-	const other = strips.find(({ year }) => year === strip.year + step)
-
-	return other && other.days.length > 0
-		? { strip: other, index: step > 0 ? 0 : other.days.length - 1 }
-		: undefined
+	return target.strip === strip && target.index === index ? undefined : target
 }
 
+/** Dropping tabindex blurs the focused cell, so the tab stop it already holds stays untouched. */
 function setTabStop({ root, days }: YearStrip, index: number) {
 	const current = root.querySelector('[data-date][tabindex]')
 	const cell = days[index]
 
+	if (current === cell) return
 	current?.removeAttribute('tabindex')
 	current?.removeAttribute('role')
 	current?.removeAttribute('aria-label')
@@ -111,6 +123,11 @@ function setTabStop({ root, days }: YearStrip, index: number) {
 		'aria-label',
 		[date, count, split].filter(Boolean).join(', ')
 	)
+}
+
+function focusDay({ strip, index }: PickedDay, options?: CellFocusOptions) {
+	setTabStop(strip, index)
+	strip.days[index]?.focus(options)
 }
 
 function isPicked({ picked }: DayPanelState, { strip, index }: PickedDay) {
@@ -168,12 +185,10 @@ function close(state: DayPanelState) {
 
 	if (!picked) return
 
-	const cell = picked.strip.days[picked.index]
-
-	delete cell?.dataset.picked
+	delete picked.strip.days[picked.index]?.dataset.picked
 	panel.remove()
 	state.picked = undefined
-	cell?.focus()
+	focusDay(picked)
 }
 
 /** Moving the panel to another strip drops its focus, so the pressed button takes it back, or close when it is now disabled. */
@@ -219,7 +234,12 @@ function onStripClick(
 		{ index: -1, distance: Infinity }
 	)
 
-	if (nearest.index >= 0) showDay(state, { strip, index: nearest.index })
+	if (nearest.index < 0) return
+
+	const day = { strip, index: nearest.index }
+
+	showDay(state, day)
+	focusDay(day, { preventScroll: true, focusVisible: false })
 }
 
 function onStripKeyDown(
@@ -235,29 +255,23 @@ function onStripKeyDown(
 
 	const index =
 		event.target instanceof HTMLElement ? strip.days.indexOf(event.target) : -1
-	const last = strip.days.length - 1
 	const step = KEY_STEPS[event.key]
-	const target =
-		event.key === 'Home'
-			? 0
-			: event.key === 'End'
-				? last
-				: step === undefined
-					? undefined
-					: index + step
+
 	if (index < 0) return
 	if (event.key === 'Enter' || event.key === ' ') {
 		event.preventDefault()
 		showDay(state, { strip, index })
 		return
 	}
-	if (target === undefined) return
-
-	const next = Math.min(Math.max(target, 0), last)
+	if (event.key === 'Home' || event.key === 'End') {
+		event.preventDefault()
+		focusDay({ strip, index: event.key === 'Home' ? 0 : strip.days.length - 1 })
+		return
+	}
+	if (step === undefined) return
 
 	event.preventDefault()
-	setTabStop(strip, next)
-	strip.days[next]?.focus()
+	focusDay(getNeighbour(state, { strip, index }, step) ?? { strip, index })
 }
 
 export function initDayPanel() {
