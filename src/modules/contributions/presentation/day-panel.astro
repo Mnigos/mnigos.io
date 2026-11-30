@@ -40,9 +40,9 @@ const groups = [
 </template>
 
 <template data-day-template="repository">
-  <details class="group border-t border-line">
+  <details class="day-repository group border-t border-line">
     <summary class:list={[row, 'cursor-pointer list-none']}>
-      <span class="inline-block text-caption text-faint group-open:rotate-90 group-open:text-ink" aria-hidden="true">›</span>
+      <span class="inline-grid size-4 place-items-center text-caption leading-none text-faint transition duration-200 group-open:rotate-90 group-open:text-ink motion-reduce:transition-none" aria-hidden="true">›</span>
       <span class="text-title font-semibold text-ink hover:text-accent" data-slot="name"></span>
       <span class={counts} data-slot="counts"></span>
     </summary>
