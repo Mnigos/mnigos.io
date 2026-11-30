@@ -232,7 +232,7 @@ describe('fetchContributionYears', () => {
 
 		expect(failure).toBeInstanceOf(Error)
 		expect(String(failure)).toBe(
-			'Error: GitHub contributions 2021: HTTP 401, GitHub rejected GH_CONTRIBUTIONS_TOKEN. Create a classic token with the read:user scope, store it with `gh secret set GH_CONTRIBUTIONS_TOKEN --repo Mnigos/mnigos.io`, then rerun the workflow (docs/deploy.md)'
+			'GitHubContributionsError: GitHub contributions 2021: HTTP 401, GitHub rejected GH_CONTRIBUTIONS_TOKEN. Create a classic token with the read:user scope, store it with `gh secret set GH_CONTRIBUTIONS_TOKEN --repo Mnigos/mnigos.io`, then rerun the workflow (docs/deploy.md)'
 		)
 		expect(inspect(failure, { depth: Infinity })).not.toContain(token)
 	})
@@ -252,13 +252,13 @@ describe('fetchContributionYears', () => {
 			)
 			expect(failure).toBeInstanceOf(Error)
 			expect(String(failure)).toBe(
-				`Error: GitHub contributions 2021: HTTP ${status}`
+				`GitHubContributionsError: GitHub contributions 2021: HTTP ${status}`
 			)
 			expect(String(failure)).not.toContain(token)
 		}
 	)
 
-	it('throws all GraphQL error messages without exposing the token', async () => {
+	it('throws without the GraphQL error messages or the token', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn<typeof fetch>().mockImplementation(async () =>
@@ -272,8 +272,8 @@ describe('fetchContributionYears', () => {
 		)
 
 		expect(failure).toBeInstanceOf(Error)
-		expect(String(failure)).toContain('First failure')
-		expect(String(failure)).toContain('Second failure')
+		expect(String(failure)).toContain('2021: GraphQL error')
+		expect(inspect(failure, { depth: Infinity })).not.toContain('First failure')
 		expect(String(failure)).not.toContain(token)
 	})
 
@@ -302,7 +302,7 @@ describe('fetchContributionYears', () => {
 		)
 
 		await expect(fetchContributionYears(token)).rejects.toThrow(
-			'Partial calendar failure'
+			'GitHub contributions 2021: GraphQL error'
 		)
 	})
 })
@@ -374,7 +374,7 @@ describe('loadContributionYears', () => {
 		expect(console.info).not.toHaveBeenCalled()
 	})
 
-	it('keeps the Octokit error as the cause with the token redacted', async () => {
+	it('drops the Octokit error, so nothing from the response is kept', async () => {
 		const { loadContributionYears } = await loadClientWithToken(token)
 		vi.stubGlobal(
 			'fetch',
@@ -389,8 +389,10 @@ describe('loadContributionYears', () => {
 			(error: unknown) => error
 		)
 		expect(failure).toBeInstanceOf(Error)
-		expect(String(failure)).toBe('Error: GitHub contributions 2021: HTTP 500')
-		expect(failure).toHaveProperty('cause.status', 500)
+		expect(String(failure)).toMatch(
+			/Error: GitHub contributions 2021: HTTP 500$/u
+		)
+		expect(failure).not.toHaveProperty('cause')
 		expect(inspect(failure, { depth: Infinity })).not.toContain(token)
 		expect(console.info).not.toHaveBeenCalled()
 	})

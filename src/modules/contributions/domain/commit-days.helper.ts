@@ -1,8 +1,8 @@
-import type { CommitDays, ContributionYear } from './contribution.types'
+import type { DayCounts, ContributionYear } from './contribution.types'
 import { getDayOfYear, getDaysInYear } from './iso-date.helper'
 
 /** Adds up the commit days of every source into full calendar years, only for years that have commits. */
-export function getCommitYears(sources: readonly CommitDays[]) {
+export function getCommitYears(sources: readonly DayCounts[]) {
 	const entries = sources.flatMap(days => Object.entries(days))
 	const years = [
 		...new Set(entries.map(([date]) => Number(date.slice(0, 4)))),

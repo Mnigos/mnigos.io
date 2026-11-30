@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { getCommitYears } from './commit-days.helper'
-import type { CommitDays } from './contribution.types'
+import type { DayCounts } from './contribution.types'
 
 describe('getCommitYears', () => {
 	it('adds sources on the same date without changing either source', () => {
-		const sources: readonly CommitDays[] = [
+		const sources: readonly DayCounts[] = [
 			{ '2025-01-01': 3, '2025-01-03': 7 },
 			{ '2025-01-01': 5, '2025-01-02': 11 },
 		]
