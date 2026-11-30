@@ -1,14 +1,36 @@
 import { join } from 'node:path'
 import { getCommitYears } from '../src/modules/contributions/domain/commit-days.helper'
+import type { DayCounts } from '../src/modules/contributions/domain/contribution.types'
+import type { RepositoryDays } from '../src/modules/contributions/domain/day-detail.schemas'
+import {
+	getHistoryWindows,
+	groupRepositoryDays,
+	mergeRepositoryDays,
+	splitDayDetailYears,
+} from '../src/modules/contributions/domain/day-details.helper'
+import {
+	addDays,
+	getWarsawDate,
+} from '../src/modules/contributions/domain/iso-date.helper'
 import { describeTokenExpiration } from '../src/modules/contributions/domain/token-expiration.helper'
 import {
-	writeCommitDaysSnapshot,
+	readDayDetailSnapshot,
 	writeContributionSnapshot,
+	writeDayCountsSnapshot,
+	writeDayDetailSnapshot,
 } from '../src/modules/contributions/infrastructure/contributions-snapshot.repository'
-import { fetchContributionYears } from '../src/modules/contributions/infrastructure/contributions.client'
+import {
+	fetchContributionYears,
+	GitHubContributionsError,
+} from '../src/modules/contributions/infrastructure/contributions.client'
 import { env } from '../src/modules/contributions/infrastructure/contributions.config'
 import {
+	fetchCommitHistories,
+	fetchRepositoryContributions,
+} from '../src/modules/contributions/infrastructure/day-details.client'
+import {
 	fetchRigtchFmCommitDays,
+	fetchRigtchFmPullDays,
 	RigtchFmResponseError,
 } from '../src/modules/contributions/infrastructure/rigtch-fm-commits.client'
 
@@ -17,52 +39,133 @@ interface Annotation {
 	warn: boolean
 }
 
-const INFRASTRUCTURE_PATH = '../src/modules/contributions/infrastructure'
-const SNAPSHOT_PATH = join(
+interface RigtchFmSnapshot {
+	label: string
+	path: string
+	permission: string
+	fetchDays: (token: string) => Promise<{
+		days: DayCounts
+		tokenExpiration: string | undefined
+	}>
+}
+
+const INFRASTRUCTURE_PATH = join(
 	import.meta.dirname,
-	INFRASTRUCTURE_PATH,
-	'contributions.snapshot.json'
+	'../src/modules/contributions/infrastructure'
 )
-const RIGTCH_FM_SNAPSHOT_PATH = join(
-	import.meta.dirname,
-	INFRASTRUCTURE_PATH,
-	'rigtch-fm-commits.snapshot.json'
-)
-const RIGTCH_REPO_TOKEN_HELP =
-	'the rigtch.fm commit snapshot keeps its last numbers. Replace the repository secret RIGTCH_REPO_TOKEN with a fine-grained token with Contents read on Rigtch/rigtch.fm: `gh secret set RIGTCH_REPO_TOKEN --repo Mnigos/mnigos.io`, then rerun the workflow (docs/deploy.md)'
+const SNAPSHOT_PATH = join(INFRASTRUCTURE_PATH, 'contributions.snapshot.json')
+/** Commit lists of recent days are fetched again on every run, because a pull request opened later links to earlier commits. */
+const RECENT_DAYS = 35
+const RIGTCH_FM_SNAPSHOTS: readonly RigtchFmSnapshot[] = [
+	{
+		label: 'commit',
+		path: join(INFRASTRUCTURE_PATH, 'rigtch-fm-commits.snapshot.json'),
+		permission: 'Contents',
+		fetchDays: fetchRigtchFmCommitDays,
+	},
+	{
+		label: 'pull request',
+		path: join(INFRASTRUCTURE_PATH, 'rigtch-fm-pulls.snapshot.json'),
+		permission: 'Pull requests',
+		fetchDays: fetchRigtchFmPullDays,
+	},
+]
+
+function getRigtchRepoTokenHelp(label: string, permission: string) {
+	return `the rigtch.fm ${label} snapshot keeps its last numbers. Replace the repository secret RIGTCH_REPO_TOKEN with a fine-grained token with Contents and Pull requests read on Rigtch/rigtch.fm (${permission} is the one this request needs): \`gh secret set RIGTCH_REPO_TOKEN --repo Mnigos/mnigos.io\`, then rerun the workflow (docs/deploy.md)`
+}
 
 /** GitHub Actions turns a `::warning::` line into an annotation on the run summary. */
 function annotate({ message, warn }: Annotation) {
 	console.info(warn ? `::warning::${message}` : message)
 }
 
-async function refreshRigtchFmCommits(token: string | undefined) {
-	if (!token) {
+function getDayDetailPath(year: number) {
+	return join(INFRASTRUCTURE_PATH, `day-details-${year}.snapshot.json`)
+}
+
+/** Fetches everything before it writes anything, so a failed request or a private repository leaves every file as it was. */
+async function refreshGitHub(token: string) {
+	const now = new Date()
+	const { years, tokenExpiration } = await fetchContributionYears(token)
+	const { viewerId, repositories, contributions, truncated } =
+		await fetchRepositoryContributions(token)
+	const yearNumbers = years.map(({ year }) => year)
+	const stored = await Promise.all(
+		yearNumbers.map(
+			async year => await readDayDetailSnapshot(getDayDetailPath(year))
+		)
+	)
+	const storedDays: RepositoryDays = Object.fromEntries(
+		stored.flatMap(({ days }) => Object.entries(days))
+	)
+	const current = groupRepositoryDays(contributions)
+	const windows = getHistoryWindows(
+		current,
+		storedDays,
+		repositories,
+		addDays(getWarsawDate(now), -RECENT_DAYS)
+	)
+	const histories = await fetchCommitHistories(windows, viewerId, token)
+	const days = mergeRepositoryDays({
+		current,
+		stored: storedDays,
+		histories,
+		publicIds: new Set(repositories.map(({ id }) => id)),
+		keepStored: truncated,
+	})
+	const names = Object.fromEntries([
+		...(truncated
+			? stored.flatMap(year => Object.entries(year.repositories))
+			: []),
+		...repositories.map(
+			({ id, nameWithOwner }) => [id, nameWithOwner] as const
+		),
+	])
+
+	const written = await writeContributionSnapshot(SNAPSHOT_PATH, years, now)
+
+	for (const { year, total } of years) console.info(`${year}: ${total}`)
+	console.info(written ? 'Snapshot updated' : 'Snapshot unchanged')
+
+	if (truncated)
 		annotate({
-			message: `RIGTCH_REPO_TOKEN is not set, ${RIGTCH_REPO_TOKEN_HELP}`,
+			message:
+				'A by-repository list reached 100 repositories, so no repository was removed from the day details this run',
 			warn: true,
 		})
-		return
-	}
-
-	try {
-		const { days, tokenExpiration } = await fetchRigtchFmCommitDays(token)
-		const written = await writeCommitDaysSnapshot(
-			RIGTCH_FM_SNAPSHOT_PATH,
-			days,
-			new Date()
+	const details = splitDayDetailYears(days, names, yearNumbers)
+	const detailsWritten = await Promise.all(
+		details.map(
+			async ({ year, detail }) =>
+				await writeDayDetailSnapshot(getDayDetailPath(year), detail)
 		)
+	)
+
+	for (const [index, { year, detail }] of details.entries())
+		console.info(
+			`Day details ${year}: ${Object.keys(detail.days).length} days, ${detailsWritten[index] ? 'updated' : 'unchanged'}`
+		)
+	console.info(`Commit lists fetched for ${windows.length} repository years`)
+	annotate(
+		describeTokenExpiration('GH_CONTRIBUTIONS_TOKEN', tokenExpiration, now)
+	)
+}
+
+async function refreshRigtchFm(
+	{ label, path, permission, fetchDays }: RigtchFmSnapshot,
+	token: string
+) {
+	try {
+		const { days, tokenExpiration } = await fetchDays(token)
+		const written = await writeDayCountsSnapshot(path, days, new Date())
 
 		for (const { year, total } of getCommitYears([days]))
-			console.info(`rigtch.fm ${year}: ${total}`)
+			console.info(`rigtch.fm ${label}s ${year}: ${total}`)
 		console.info(
-			written
-				? 'rigtch.fm commit snapshot updated'
-				: 'rigtch.fm commit snapshot unchanged'
+			`rigtch.fm ${label} snapshot ${written ? 'updated' : 'unchanged'}`
 		)
-		annotate(
-			describeTokenExpiration('RIGTCH_REPO_TOKEN', tokenExpiration, new Date())
-		)
+		return { answered: true, tokenExpiration }
 	} catch (error) {
 		const reason =
 			error instanceof RigtchFmResponseError
@@ -70,10 +173,37 @@ async function refreshRigtchFmCommits(token: string | undefined) {
 				: 'the refresh failed'
 
 		annotate({
-			message: `rigtch.fm commits: ${reason}, ${RIGTCH_REPO_TOKEN_HELP}`,
+			message: `rigtch.fm ${label}s: ${reason}, ${getRigtchRepoTokenHelp(label, permission)}`,
 			warn: true,
 		})
+		return { answered: false, tokenExpiration: undefined }
 	}
+}
+
+async function refreshRigtchFmSnapshots(token: string | undefined) {
+	if (!token) {
+		annotate({
+			message: `RIGTCH_REPO_TOKEN is not set, ${getRigtchRepoTokenHelp('commit and pull request', 'Contents and Pull requests')}`,
+			warn: true,
+		})
+		return
+	}
+
+	const results = await Promise.all(
+		RIGTCH_FM_SNAPSHOTS.map(
+			async snapshot => await refreshRigtchFm(snapshot, token)
+		)
+	)
+	const answered = results.find(result => result.answered)
+
+	if (answered)
+		annotate(
+			describeTokenExpiration(
+				'RIGTCH_REPO_TOKEN',
+				answered.tokenExpiration,
+				new Date()
+			)
+		)
 }
 
 const token = env.GH_CONTRIBUTIONS_TOKEN
@@ -83,16 +213,14 @@ if (!token)
 		'GH_CONTRIBUTIONS_TOKEN must be set: GH_CONTRIBUTIONS_TOKEN=$(gh auth token) bun <this script>'
 	)
 
-const { years, tokenExpiration } = await fetchContributionYears(token)
-const written = await writeContributionSnapshot(
-	SNAPSHOT_PATH,
-	years,
-	new Date()
-)
-
-for (const { year, total } of years) console.info(`${year}: ${total}`)
-console.info(written ? 'Snapshot updated' : 'Snapshot unchanged')
-annotate(
-	describeTokenExpiration('GH_CONTRIBUTIONS_TOKEN', tokenExpiration, new Date())
-)
-await refreshRigtchFmCommits(env.RIGTCH_REPO_TOKEN)
+try {
+	await refreshGitHub(token)
+	await refreshRigtchFmSnapshots(env.RIGTCH_REPO_TOKEN)
+} catch (error) {
+	console.error(
+		error instanceof GitHubContributionsError
+			? error.message
+			: 'The contributions refresh failed with an unexpected error'
+	)
+	process.exitCode = 1
+}

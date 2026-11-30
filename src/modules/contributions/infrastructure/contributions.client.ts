@@ -1,4 +1,5 @@
 import { GraphqlResponseError, graphql } from '@octokit/graphql'
+import type { RequestParameters } from '@octokit/graphql/types'
 import type { ContributionYear } from '../domain/contribution.types'
 import { addGitLabContributions } from '../domain/gitlab-contributions.helper'
 import { getDayOfYear, getDaysInYear } from '../domain/iso-date.helper'
@@ -36,9 +37,13 @@ interface CalendarQuery {
 	}
 }
 
+/** Carries only fixed text, years and HTTP statuses, because GraphQL error messages echo repository names and the refresh logs are public. */
+export class GitHubContributionsError extends Error {
+	override name = 'GitHubContributionsError'
+}
+
 function describeFailure(error: unknown) {
-	if (error instanceof GraphqlResponseError)
-		return error.errors?.map(({ message }) => message).join('; ')
+	if (error instanceof GraphqlResponseError) return 'GraphQL error'
 	if (
 		error instanceof Error &&
 		'response' in error &&
@@ -48,31 +53,46 @@ function describeFailure(error: unknown) {
 		return error.status === 401
 			? `HTTP 401, ${TOKEN_REJECTED}`
 			: `HTTP ${String(error.status)}`
-	return String(error)
+	return 'request failed'
 }
 
-async function requestCalendar(year: number, request: typeof graphql) {
+/** Runs one GraphQL request and replaces any failure with a `GitHubContributionsError` that holds nothing from the response. */
+export async function requestGitHub<TData>(
+	request: typeof graphql,
+	label: string,
+	query: string,
+	variables: RequestParameters
+) {
 	try {
-		return await request<CalendarQuery | null>(CALENDAR_QUERY, {
-			from: `${year}-01-01T00:00:00Z`,
-			to: `${year}-12-31T23:59:59Z`,
-		})
+		return await request<TData>(query, variables)
 	} catch (error) {
-		throw new Error(`GitHub contributions ${year}: ${describeFailure(error)}`, {
-			cause: error,
-		})
+		throw new GitHubContributionsError(`${label}: ${describeFailure(error)}`)
 	}
+}
+
+export function getContributionYearRange() {
+	return Array.from(
+		{ length: new Date().getUTCFullYear() - FIRST_YEAR + 1 },
+		(_, index) => FIRST_YEAR + index
+	)
 }
 
 async function fetchContributionYear(
 	year: number,
 	request: typeof graphql
 ): Promise<ContributionYear> {
-	const data = await requestCalendar(year, request)
+	const data = await requestGitHub<CalendarQuery | null>(
+		request,
+		`GitHub contributions ${year}`,
+		CALENDAR_QUERY,
+		{ from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` }
+	)
 	const calendar = data?.viewer.contributionsCollection.contributionCalendar
 
 	if (!calendar)
-		throw new Error(`GitHub contributions ${year}: no calendar in the response`)
+		throw new GitHubContributionsError(
+			`GitHub contributions ${year}: no calendar in the response`
+		)
 
 	const counts = Array.from({ length: getDaysInYear(year) }, () => 0)
 
@@ -87,10 +107,7 @@ async function fetchContributionYear(
 
 /** One calendar year per request, from 2021 to the current year, with the token's expiration header if GitHub sent one. */
 export async function fetchContributionYears(token: string) {
-	const years = Array.from(
-		{ length: new Date().getUTCFullYear() - FIRST_YEAR + 1 },
-		(_, index) => FIRST_YEAR + index
-	)
+	const years = getContributionYearRange()
 	const expirations: (string | undefined)[] = []
 
 	const request = graphql.defaults({

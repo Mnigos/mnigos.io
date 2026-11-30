@@ -1,3 +1,4 @@
+import type { DayCommit, OpenedPullRequest } from './day-detail.schemas'
 /** `counts[i]` is the count on Jan 1 + `i` days (UTC) and covers the whole year, future days as 0. */
 export interface ContributionYear {
 	year: number
@@ -70,5 +71,44 @@ export type GitLabEventCounts = readonly number[]
 /** GitLab event counts by ISO date, only for days with events. */
 export type GitLabEventDays = Readonly<Record<string, GitLabEventCounts>>
 
-/** Commit counts by ISO date, only for days with commits. */
-export type CommitDays = Readonly<Record<string, number>>
+/** Commit or pull request counts by ISO date, only for days with any. */
+export type DayCounts = Readonly<Record<string, number>>
+
+export interface PublicRepository {
+	id: string
+	nameWithOwner: string
+	isFork: boolean
+}
+
+export type CountColumn =
+	| 'commits'
+	| 'pullRequests'
+	| 'reviews'
+	| 'issues'
+	| 'repositories'
+
+/** One contribution of a public repository on its calendar day; a commit contribution carries the day's commit count. */
+export interface RepositoryContribution {
+	repositoryId: string
+	date: string
+	column: CountColumn
+	count: number
+	pullRequest?: OpenedPullRequest
+}
+
+/** Inclusive Europe/Warsaw dates of one repository whose commit lists are fetched again. */
+export interface HistoryWindow {
+	repositoryId: string
+	from: string
+	to: string
+}
+
+export interface DatedCommit {
+	date: string
+	authoredDate: string
+	commit: DayCommit
+}
+
+export interface FetchedHistory extends HistoryWindow {
+	commits: DatedCommit[]
+}

@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SNAPSHOTS: src/modules/contributions/infrastructure/contributions.snapshot.json src/modules/contributions/infrastructure/rigtch-fm-commits.snapshot.json
+      SNAPSHOTS: src/modules/contributions/infrastructure/*.snapshot.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,8 +35,9 @@ jobs:
         env:
           GH_CONTRIBUTIONS_TOKEN: ${{ secrets.GH_CONTRIBUTIONS_TOKEN }}
           RIGTCH_REPO_TOKEN: ${{ secrets.RIGTCH_REPO_TOKEN }}
+      # Staging first lets the check see a new year's day detail file, which starts untracked.
       - id: snapshot
-        run: git diff --quiet -- $SNAPSHOTS || echo 'changed=true' >> "$GITHUB_OUTPUT"
+        run: git add -- $SNAPSHOTS && (git diff --cached --quiet || echo 'changed=true' >> "$GITHUB_OUTPUT")
       # A push with GITHUB_TOKEN starts no CI run, so the checks run here before the commit.
       - if: steps.snapshot.outputs.changed == 'true'
         run: bun run astro sync && bun run check && bun run test

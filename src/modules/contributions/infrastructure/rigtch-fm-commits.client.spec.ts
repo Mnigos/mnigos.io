@@ -1,7 +1,7 @@
 import { inspect } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ZodError } from 'zod'
-import type { CommitDays } from '../domain/contribution.types'
+import type { DayCounts } from '../domain/contribution.types'
 import archive from './rigtch-fm-archive-commits.snapshot.json'
 import {
 	fetchRigtchFmCommitDays,
@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('fetchRigtchFmCommitDays', () => {
-	it('follows next links across three pages and counts author dates in UTC', async () => {
+	it('follows next links across three pages and counts author dates in Europe/Warsaw', async () => {
 		const page2 = `${commitsUrl}&page=2`
 		const page3 = `${commitsUrl}&page=3`
 		const request = vi
@@ -61,7 +61,12 @@ describe('fetchRigtchFmCommitDays', () => {
 			)
 
 		expect(await fetchRigtchFmCommitDays(token, request)).toEqual({
-			days: { '2025-01-01': 1, '2025-02-28': 3, '2025-03-02': 1 },
+			days: {
+				'2025-01-01': 1,
+				'2025-02-28': 2,
+				'2025-03-01': 1,
+				'2025-03-02': 1,
+			},
 			tokenExpiration: undefined,
 		})
 		expect(request.mock.calls.map(([url]) => url)).toEqual([
@@ -181,7 +186,7 @@ describe('loadRigtchFmCommitYears', () => {
 			.mockRejectedValue(new Error('Unexpected network request'))
 		vi.stubGlobal('fetch', request)
 		const years = loadRigtchFmCommitYears()
-		const sources: readonly CommitDays[] = [archive.days, monorepo.days]
+		const sources: readonly DayCounts[] = [archive.days, monorepo.days]
 		const expectedYears = [
 			...new Set(
 				sources.flatMap(days =>

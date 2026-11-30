@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GitHubContributionsError } from '../src/modules/contributions/infrastructure/contributions.client'
 import { RigtchFmResponseError } from '../src/modules/contributions/infrastructure/rigtch-fm-commits.client'
 
 const token = 'test-rigtch-refresh-token'
@@ -8,6 +9,16 @@ const fetchGitHub = vi
 	.fn()
 	.mockResolvedValue({ years, tokenExpiration: undefined })
 const fetchCommits = vi.fn()
+const fetchPulls = vi.fn()
+const fetchRepositories = vi.fn().mockResolvedValue({
+	viewerId: 'test-viewer',
+	repositories: [],
+	contributions: [],
+	truncated: false,
+})
+const fetchHistories = vi.fn().mockResolvedValue([])
+const readDetail = vi.fn().mockResolvedValue({ repositories: {}, days: {} })
+const writeDetail = vi.fn().mockResolvedValue(false)
 const writeGitHub = vi.fn().mockResolvedValue(false)
 const writeCommits = vi.fn().mockResolvedValue(false)
 const request = vi.fn<typeof fetch>()
@@ -25,7 +36,7 @@ async function refreshWithToken(value: string | undefined) {
 	await import('./refresh-contributions')
 }
 
-function expectIsolatedFailure(status?: number) {
+function expectIsolatedFailure(warningCount: number, status?: number) {
 	expect(fetchGitHub).toHaveBeenCalledTimes(1)
 	expect(writeGitHub).toHaveBeenCalledTimes(1)
 	expect(writeGitHub).toHaveBeenCalledWith(
@@ -37,13 +48,15 @@ function expectIsolatedFailure(status?: number) {
 	expect(request).not.toHaveBeenCalled()
 	const lines = vi.mocked(console.info).mock.calls.map(([line]) => String(line))
 	const warnings = lines.filter(line => line.startsWith('::warning::'))
-	expect(warnings).toHaveLength(1)
-	expect(warnings[0]).toContain('RIGTCH_REPO_TOKEN')
-	expect(warnings[0]).toContain(
-		'gh secret set RIGTCH_REPO_TOKEN --repo Mnigos/mnigos.io'
-	)
-	expect(warnings[0]).toContain('docs/deploy.md')
-	if (status !== undefined) expect(warnings[0]).toContain(`HTTP ${status}`)
+	expect(warnings).toHaveLength(warningCount)
+	for (const warning of warnings) {
+		expect(warning).toContain('RIGTCH_REPO_TOKEN')
+		expect(warning).toContain(
+			'gh secret set RIGTCH_REPO_TOKEN --repo Mnigos/mnigos.io'
+		)
+		expect(warning).toContain('docs/deploy.md')
+		if (status !== undefined) expect(warning).toContain(`HTTP ${status}`)
+	}
 	expect(lines).toContain('2025: 3')
 	expect(lines).toContain('Snapshot unchanged')
 	expect(lines.join('\n')).not.toContain(privateMessage)
@@ -61,12 +74,21 @@ beforeEach(() => {
 		'../src/modules/contributions/infrastructure/contributions.client',
 		() => ({
 			fetchContributionYears: fetchGitHub,
+			GitHubContributionsError,
+		})
+	)
+	vi.doMock(
+		'../src/modules/contributions/infrastructure/day-details.client',
+		() => ({
+			fetchRepositoryContributions: fetchRepositories,
+			fetchCommitHistories: fetchHistories,
 		})
 	)
 	vi.doMock(
 		'../src/modules/contributions/infrastructure/rigtch-fm-commits.client',
 		() => ({
 			fetchRigtchFmCommitDays: fetchCommits,
+			fetchRigtchFmPullDays: fetchPulls,
 			RigtchFmResponseError,
 		})
 	)
@@ -74,7 +96,9 @@ beforeEach(() => {
 		'../src/modules/contributions/infrastructure/contributions-snapshot.repository',
 		() => ({
 			writeContributionSnapshot: writeGitHub,
-			writeCommitDaysSnapshot: writeCommits,
+			writeDayCountsSnapshot: writeCommits,
+			readDayDetailSnapshot: readDetail,
+			writeDayDetailSnapshot: writeDetail,
 		})
 	)
 })
@@ -88,6 +112,7 @@ afterEach(() => {
 	vi.doUnmock(
 		'../src/modules/contributions/infrastructure/contributions.client'
 	)
+	vi.doUnmock('../src/modules/contributions/infrastructure/day-details.client')
 	vi.doUnmock(
 		'../src/modules/contributions/infrastructure/rigtch-fm-commits.client'
 	)
@@ -103,7 +128,8 @@ describe('refresh-contributions rigtch.fm failure isolation', () => {
 			await refreshWithToken(value)
 
 			expect(fetchCommits).not.toHaveBeenCalled()
-			expectIsolatedFailure()
+			expect(fetchPulls).not.toHaveBeenCalled()
+			expectIsolatedFailure(1)
 		}
 	)
 
@@ -111,11 +137,13 @@ describe('refresh-contributions rigtch.fm failure isolation', () => {
 		'keeps the snapshot and warns with only HTTP %i',
 		async status => {
 			fetchCommits.mockRejectedValueOnce(new RigtchFmResponseError(status))
+			fetchPulls.mockRejectedValueOnce(new RigtchFmResponseError(status))
 
 			await refreshWithToken(token)
 
 			expect(fetchCommits).toHaveBeenCalledWith(token)
-			expectIsolatedFailure(status)
+			expect(fetchPulls).toHaveBeenCalledWith(token)
+			expectIsolatedFailure(2, status)
 		}
 	)
 
@@ -123,11 +151,13 @@ describe('refresh-contributions rigtch.fm failure isolation', () => {
 		'keeps the snapshot without logging a thrown value %#',
 		async failure => {
 			fetchCommits.mockRejectedValueOnce(failure)
+			fetchPulls.mockRejectedValueOnce(failure)
 
 			await refreshWithToken(token)
 
 			expect(fetchCommits).toHaveBeenCalledWith(token)
-			expectIsolatedFailure()
+			expect(fetchPulls).toHaveBeenCalledWith(token)
+			expectIsolatedFailure(2)
 		}
 	)
 })

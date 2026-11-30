@@ -2,9 +2,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { CommitDays } from '../domain/contribution.types'
+import type { DayCounts } from '../domain/contribution.types'
 import {
-	writeCommitDaysSnapshot,
+	writeDayCountsSnapshot,
 	writeContributionSnapshot,
 } from './contributions-snapshot.repository'
 import snapshot from './contributions.snapshot.json'
@@ -12,7 +12,7 @@ import commitSnapshot from './rigtch-fm-commits.snapshot.json'
 
 interface CommitDaysChange {
 	name: string
-	days: CommitDays
+	days: DayCounts
 }
 
 const now = new Date('2026-11-26T04:17:00.000Z')
@@ -115,7 +115,7 @@ describe('writeContributionSnapshot', () => {
 	)
 })
 
-describe('writeCommitDaysSnapshot', () => {
+describe('writeDayCountsSnapshot', () => {
 	it('keeps the committed snapshot byte-identical, including generatedAt, when days are unchanged', async () => {
 		const original = await readFile(
 			new URL('rigtch-fm-commits.snapshot.json', import.meta.url)
@@ -123,7 +123,7 @@ describe('writeCommitDaysSnapshot', () => {
 		const path = join(directory, 'rigtch-fm-commits.snapshot.json')
 		await writeFile(path, original)
 
-		expect(await writeCommitDaysSnapshot(path, commitSnapshot.days, now)).toBe(
+		expect(await writeDayCountsSnapshot(path, commitSnapshot.days, now)).toBe(
 			false
 		)
 		expect(await readFile(path)).toEqual(original)
@@ -144,7 +144,7 @@ describe('writeCommitDaysSnapshot', () => {
 			await writeFile(path, original)
 
 			expect(
-				await writeCommitDaysSnapshot(
+				await writeDayCountsSnapshot(
 					path,
 					{ '2025-01-02': 5, '2025-01-01': 3 },
 					now
@@ -170,14 +170,14 @@ describe('writeCommitDaysSnapshot', () => {
 				})
 			)
 
-			expect(await writeCommitDaysSnapshot(path, days, now)).toBe(true)
+			expect(await writeDayCountsSnapshot(path, days, now)).toBe(true)
 			const written = await readFile(path, 'utf-8')
 			expect(JSON.parse(written)).toEqual({
 				generatedAt: now.toISOString(),
 				days,
 			})
 			expect(
-				await writeCommitDaysSnapshot(
+				await writeDayCountsSnapshot(
 					path,
 					days,
 					new Date('2026-11-27T04:17:00.000Z')
