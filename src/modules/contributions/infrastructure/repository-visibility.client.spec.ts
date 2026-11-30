@@ -198,4 +198,26 @@ describe('fetchPublicRepositoryNames', () => {
 		expect(await fetchPublicRepositoryNames([], token)).toEqual({})
 		expect(fetch).not.toHaveBeenCalled()
 	})
+
+	it.each([
+		['a shorter answer', [publicNode]],
+		['a reordered answer', [{ ...publicNode, id: 'R_OTHER' }, publicNode]],
+	])('fails on %s instead of removing a repository', async (_case, nodes) => {
+		const request = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(Response.json({ data: { nodes } }))
+		vi.stubGlobal('fetch', request)
+
+		const failure = await fetchPublicRepositoryNames(
+			['R_PUBLIC', 'R_OTHER'],
+			token
+		).catch((error: unknown) => error)
+
+		expect(failure).toBeInstanceOf(GitHubContributionsError)
+		expect(failure).toHaveProperty(
+			'message',
+			'GitHub repository check: the answer did not match the ids asked for'
+		)
+		expect(request).toHaveBeenCalledTimes(1)
+	})
 })
