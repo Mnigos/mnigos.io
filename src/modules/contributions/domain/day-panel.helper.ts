@@ -82,18 +82,18 @@ function getSize({ counts }: DayPanelRepository) {
 	return counts.reduce((sum, count) => sum + count, 0)
 }
 
+/** `undefined` unless a counted kind is above zero, so a day of branch deletions only shows no GitLab row. */
 function getGitLabKinds(gitLabDays: GitLabEventDays, date: string) {
-	const events = gitLabDays[date]
+	const events = gitLabDays[date] ?? []
+	const kinds = Object.entries(GITLAB_KIND_COLUMNS).flatMap(
+		([kind, column]) => {
+			const count = events[column] ?? 0
 
-	return events
-		? Object.fromEntries(
-				Object.entries(GITLAB_KIND_COLUMNS).flatMap(([kind, column]) => {
-					const count = events[column] ?? 0
+			return count > 0 ? [[kind, count] as const] : []
+		}
+	)
 
-					return count > 0 ? [[kind, count]] : []
-				})
-			)
-		: undefined
+	return kinds.length > 0 ? Object.fromEntries(kinds) : undefined
 }
 
 function sumDays(sources: readonly DayCounts[], date: string) {
