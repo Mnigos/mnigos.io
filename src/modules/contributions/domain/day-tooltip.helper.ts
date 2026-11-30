@@ -13,19 +13,32 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 })
 const numberFormat = new Intl.NumberFormat('en-US')
 
-/** `2026-11-18` becomes `Wed, 18 Nov 2026`; built from parts because en-GB writes September as `Sept`. */
-function formatDayDate(date: string) {
-	const parts = Object.fromEntries(
+function getDateParts(date: string) {
+	return Object.fromEntries(
 		dateFormat
 			.formatToParts(new Date(date))
 			.map(({ type, value }) => [type, value])
 	)
+}
+
+/** `2026-11-18` becomes `Wed, 18 Nov 2026`; built from parts because en-GB writes September as `Sept`. */
+function formatDayDate(date: string) {
+	const parts = getDateParts(date)
 
 	return `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year}`
 }
 
+/** `2026-11-12` becomes `12 Nov`, or `12 Nov 2026` when `day` is in another year. */
+export function formatShortDate(date: string, day: string) {
+	const parts = getDateParts(date)
+
+	return date.slice(0, 4) === day.slice(0, 4)
+		? `${parts.day} ${parts.month}`
+		: `${parts.day} ${parts.month} ${parts.year}`
+}
+
 /** Replaces each `{key}` in `template` with the value grouped in en-US. */
-function fillTemplate(
+export function fillTemplate(
 	template: string,
 	values: Readonly<Record<string, number>>
 ) {
