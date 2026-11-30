@@ -149,18 +149,8 @@ describe('mergeRepositoryDays', () => {
 				stored,
 				histories: [],
 				publicIds: new Set(['R_PUBLIC']),
-				keepStored: false,
 			})
 		).toEqual(current)
-		expect(
-			mergeRepositoryDays({
-				current,
-				stored,
-				histories: [],
-				publicIds: new Set(['R_PUBLIC']),
-				keepStored: true,
-			})
-		).toEqual(stored)
 	})
 
 	it('replaces covered commit lists, keeps uncovered lists, and takes counts and PRs from the current run', () => {
@@ -182,7 +172,6 @@ describe('mergeRepositoryDays', () => {
 			current,
 			stored,
 			publicIds: new Set(['R_PUBLIC']),
-			keepStored: false,
 			histories: [
 				{
 					repositoryId: 'R_PUBLIC',
@@ -226,7 +215,6 @@ describe('mergeRepositoryDays', () => {
 				current,
 				stored,
 				publicIds: new Set(['R_PUBLIC']),
-				keepStored: false,
 				histories: [
 					{
 						repositoryId: 'R_PUBLIC',

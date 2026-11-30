@@ -84,17 +84,18 @@ function getDayDetailPath(year: number) {
 	return join(INFRASTRUCTURE_PATH, `day-details-${year}.snapshot.json`)
 }
 
-/** Fetches everything before it writes anything, so a failed request or a private repository leaves every file as it was. */
-async function refreshGitHub(token: string) {
-	const now = new Date()
-	const { years, tokenExpiration } = await fetchContributionYears(token)
+/** Day details for every year, or `null` when a list reached the API limit, because a public repository may then be missing from it. */
+async function fetchDayDetails(
+	token: string,
+	years: readonly number[]
+): Promise<ReturnType<typeof splitDayDetailYears> | null> {
 	const { viewerId, repositories, contributions, truncated } =
 		await fetchRepositoryContributions(token)
-	const yearNumbers = years.map(({ year }) => year)
+
+	if (truncated) return null
+
 	const stored = await Promise.all(
-		yearNumbers.map(
-			async year => await readDayDetailSnapshot(getDayDetailPath(year))
-		)
+		years.map(async year => await readDayDetailSnapshot(getDayDetailPath(year)))
 	)
 	const storedDays: RepositoryDays = Object.fromEntries(
 		stored.flatMap(({ days }) => Object.entries(days))
@@ -104,7 +105,7 @@ async function refreshGitHub(token: string) {
 		current,
 		storedDays,
 		repositories,
-		addDays(getWarsawDate(now), -RECENT_DAYS)
+		addDays(getWarsawDate(new Date()), -RECENT_DAYS)
 	)
 	const histories = await fetchCommitHistories(windows, viewerId, token)
 	const days = mergeRepositoryDays({
@@ -112,41 +113,44 @@ async function refreshGitHub(token: string) {
 		stored: storedDays,
 		histories,
 		publicIds: new Set(repositories.map(({ id }) => id)),
-		keepStored: truncated,
 	})
-	const names = Object.fromEntries([
-		...(truncated
-			? stored.flatMap(year => Object.entries(year.repositories))
-			: []),
-		...repositories.map(
-			({ id, nameWithOwner }) => [id, nameWithOwner] as const
-		),
-	])
+	const names = Object.fromEntries(
+		repositories.map(({ id, nameWithOwner }) => [id, nameWithOwner] as const)
+	)
 
+	console.info(`Commit lists fetched for ${windows.length} repository years`)
+	return splitDayDetailYears(days, names, years)
+}
+
+/** Fetches everything before it writes anything, so a failed request or a private repository leaves every file as it was. */
+async function refreshGitHub(token: string) {
+	const now = new Date()
+	const { years, tokenExpiration } = await fetchContributionYears(token)
+	const yearNumbers = years.map(({ year }) => year)
+	const details = await fetchDayDetails(token, yearNumbers)
 	const written = await writeContributionSnapshot(SNAPSHOT_PATH, years, now)
 
 	for (const { year, total } of years) console.info(`${year}: ${total}`)
 	console.info(written ? 'Snapshot updated' : 'Snapshot unchanged')
 
-	if (truncated)
+	if (details) {
+		const detailsWritten = await Promise.all(
+			details.map(
+				async ({ year, detail }) =>
+					await writeDayDetailSnapshot(getDayDetailPath(year), detail)
+			)
+		)
+
+		for (const [index, { year, detail }] of details.entries())
+			console.info(
+				`Day details ${year}: ${Object.keys(detail.days).length} days, ${detailsWritten[index] ? 'updated' : 'unchanged'}`
+			)
+	} else
 		annotate({
 			message:
-				'A by-repository list reached 100 repositories, so no repository was removed from the day details this run',
+				'A by-repository list reached 100 repositories, so the day details were left as they were this run',
 			warn: true,
 		})
-	const details = splitDayDetailYears(days, names, yearNumbers)
-	const detailsWritten = await Promise.all(
-		details.map(
-			async ({ year, detail }) =>
-				await writeDayDetailSnapshot(getDayDetailPath(year), detail)
-		)
-	)
-
-	for (const [index, { year, detail }] of details.entries())
-		console.info(
-			`Day details ${year}: ${Object.keys(detail.days).length} days, ${detailsWritten[index] ? 'updated' : 'unchanged'}`
-		)
-	console.info(`Commit lists fetched for ${windows.length} repository years`)
 	annotate(
 		describeTokenExpiration('GH_CONTRIBUTIONS_TOKEN', tokenExpiration, now)
 	)
