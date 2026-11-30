@@ -75,8 +75,9 @@ function isMissingNodesOnly<TData>(
 	return (
 		error instanceof GraphqlResponseError &&
 		Boolean(error.data) &&
+		Boolean(error.errors?.length) &&
 		(error.errors ?? []).every(
-			({ type, path }) => type === 'NOT_FOUND' && path[0] === 'nodes'
+			({ type, path }) => type === 'NOT_FOUND' && path?.[0] === 'nodes'
 		)
 	)
 }
