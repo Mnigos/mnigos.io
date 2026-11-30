@@ -99,6 +99,57 @@ describe('splitYearIntoSegments', () => {
 })
 
 describe('getYearWeeks', () => {
+	it('carries each GitLab count onto the matching day through leap day and Dec 31', () => {
+		const counts = Array.from({ length: 366 }, () => 5)
+		const gitLabCounts = Array.from({ length: 366 }, () => 0)
+		gitLabCounts[0] = 1
+		gitLabCounts[58] = 2
+		gitLabCounts[59] = 3
+		gitLabCounts[60] = 4
+		gitLabCounts[365] = 5
+		const cells = getYearWeeks(
+			{ year: 2024, total: 1830, counts, gitLabCounts },
+			'2024-12-31'
+		).flat()
+
+		expect(cells[0]).toStrictEqual({ kind: 'outside' })
+		expect(cells.slice(1, 367)).toStrictEqual(
+			Array.from({ length: 366 }, (_, index) => ({
+				kind: 'day',
+				date: new Date(Date.UTC(2024, 0, index + 1)).toISOString().slice(0, 10),
+				count: 5,
+				gitLabCount: gitLabCounts[index],
+				level: 2,
+			}))
+		)
+		expect(cells.slice(367)).toStrictEqual(
+			Array.from({ length: 4 }, () => ({ kind: 'outside' }))
+		)
+	})
+
+	it('keeps GitLab counts off future and outside cells', () => {
+		const counts = Array.from({ length: 365 }, () => 5)
+		const gitLabCounts = Array.from({ length: 365 }, () => 3)
+		const cells = getYearWeeks(
+			{ year: 2025, total: 1825, counts, gitLabCounts },
+			'2025-01-02'
+		).flat()
+
+		expect(cells.slice(0, 5)).toStrictEqual([
+			{ kind: 'outside' },
+			{ kind: 'outside' },
+			{ kind: 'outside' },
+			{ kind: 'day', date: '2025-01-01', count: 5, gitLabCount: 3, level: 2 },
+			{ kind: 'day', date: '2025-01-02', count: 5, gitLabCount: 3, level: 2 },
+		])
+		expect(cells.slice(5, 368)).toStrictEqual(
+			Array.from({ length: 363 }, () => ({ kind: 'future' }))
+		)
+		expect(cells.slice(368)).toStrictEqual(
+			Array.from({ length: 3 }, () => ({ kind: 'outside' }))
+		)
+	})
+
 	it.each([
 		{ year: 2021, days: 365, leading: 5, trailing: 1, columns: 53 },
 		{ year: 2022, days: 365, leading: 6, trailing: 0, columns: 53 },

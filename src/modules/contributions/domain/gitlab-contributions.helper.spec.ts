@@ -38,6 +38,26 @@ describe('getGitLabContributionCount', () => {
 })
 
 describe('addGitLabContributions', () => {
+	it.each([
+		{ year: 2024, length: 366 },
+		{ year: 2025, length: 365 },
+	])(
+		'fills $year with zero GitLab counts when only another year has events',
+		({ year, length }) => {
+			const counts = Array.from({ length }, (_, index) => index % 7)
+			const total = counts.reduce((sum, count) => sum + count, 0)
+			const years = [{ year, total, counts }]
+
+			expect(
+				addGitLabContributions(years, {
+					'2023-12-31': [11, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+				})
+			).toStrictEqual([
+				{ year, total, counts, gitLabCounts: Array.from({ length }, () => 0) },
+			])
+		}
+	)
+
 	it('adds to the exact dates across year boundaries and leap day, preserving other days and years', () => {
 		const years: ContributionYear[] = [
 			{ year: 2025, total: 1825, counts: Array.from({ length: 365 }, () => 5) },
