@@ -28,6 +28,7 @@ import {
 	fetchCommitHistories,
 	fetchRepositoryContributions,
 } from '../src/modules/contributions/infrastructure/day-details.client'
+import { fetchPublicRepositoryNames } from '../src/modules/contributions/infrastructure/repository-visibility.client'
 import {
 	fetchRigtchFmCommitDays,
 	fetchRigtchFmPullDays,
@@ -84,22 +85,32 @@ function getDayDetailPath(year: number) {
 	return join(INFRASTRUCTURE_PATH, `day-details-${year}.snapshot.json`)
 }
 
-/** Day details for every year, or `null` when a list reached the API limit, because a public repository may then be missing from it. */
-async function fetchDayDetails(
-	token: string,
-	years: readonly number[]
-): Promise<ReturnType<typeof splitDayDetailYears> | null> {
+/** On a capped run a public repository may be missing from the lists, so the stored days are kept as they are and only repositories that went private or away are dropped. */
+async function fetchDayDetails(token: string, years: readonly number[]) {
 	const { viewerId, repositories, contributions, truncated } =
 		await fetchRepositoryContributions(token)
-
-	if (truncated) return null
-
 	const stored = await Promise.all(
 		years.map(async year => await readDayDetailSnapshot(getDayDetailPath(year)))
 	)
 	const storedDays: RepositoryDays = Object.fromEntries(
 		stored.flatMap(({ days }) => Object.entries(days))
 	)
+
+	if (truncated) {
+		const names = await fetchPublicRepositoryNames(
+			[...new Set(stored.flatMap(({ repositories: ids }) => Object.keys(ids)))],
+			token
+		)
+		const days = mergeRepositoryDays({
+			current: storedDays,
+			stored: storedDays,
+			histories: [],
+			publicIds: new Set(Object.keys(names)),
+		})
+
+		return { truncated, details: splitDayDetailYears(days, names, years) }
+	}
+
 	const current = groupRepositoryDays(contributions)
 	const windows = getHistoryWindows(
 		current,
@@ -119,7 +130,7 @@ async function fetchDayDetails(
 	)
 
 	console.info(`Commit lists fetched for ${windows.length} repository years`)
-	return splitDayDetailYears(days, names, years)
+	return { truncated, details: splitDayDetailYears(days, names, years) }
 }
 
 /** Fetches everything before it writes anything, so a failed request or a private repository leaves every file as it was. */
@@ -127,28 +138,27 @@ async function refreshGitHub(token: string) {
 	const now = new Date()
 	const { years, tokenExpiration } = await fetchContributionYears(token)
 	const yearNumbers = years.map(({ year }) => year)
-	const details = await fetchDayDetails(token, yearNumbers)
+	const { truncated, details } = await fetchDayDetails(token, yearNumbers)
 	const written = await writeContributionSnapshot(SNAPSHOT_PATH, years, now)
 
 	for (const { year, total } of years) console.info(`${year}: ${total}`)
 	console.info(written ? 'Snapshot updated' : 'Snapshot unchanged')
 
-	if (details) {
-		const detailsWritten = await Promise.all(
-			details.map(
-				async ({ year, detail }) =>
-					await writeDayDetailSnapshot(getDayDetailPath(year), detail)
-			)
+	const detailsWritten = await Promise.all(
+		details.map(
+			async ({ year, detail }) =>
+				await writeDayDetailSnapshot(getDayDetailPath(year), detail)
 		)
+	)
 
-		for (const [index, { year, detail }] of details.entries())
-			console.info(
-				`Day details ${year}: ${Object.keys(detail.days).length} days, ${detailsWritten[index] ? 'updated' : 'unchanged'}`
-			)
-	} else
+	for (const [index, { year, detail }] of details.entries())
+		console.info(
+			`Day details ${year}: ${Object.keys(detail.days).length} days, ${detailsWritten[index] ? 'updated' : 'unchanged'}`
+		)
+	if (truncated)
 		annotate({
 			message:
-				'A by-repository list reached 100 repositories, so the day details were left as they were this run',
+				'A by-repository list reached 100 repositories, so the day details only dropped repositories that are now private or gone and kept every other day as it was this run',
 			warn: true,
 		})
 	annotate(

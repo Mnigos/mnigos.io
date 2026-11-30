@@ -273,7 +273,7 @@ async function fetchYear(year: number, request: typeof graphql) {
 	}
 }
 
-function createRequest(token: string) {
+export function createRequest(token: string) {
 	return graphql.defaults({ headers: { authorization: `bearer ${token}` } })
 }
 
