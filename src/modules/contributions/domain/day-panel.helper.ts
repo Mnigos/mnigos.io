@@ -60,7 +60,7 @@ function toPanelRepository(
 			title,
 			commits: linked.get(number) ?? [],
 		})),
-		earlierPullRequests: [...linked]
+		otherDayPullRequests: [...linked]
 			.filter(([number]) => !openedToday.has(number))
 			.map(([number, commits]) => {
 				const other = opened.get(`${repositoryId}#${number}`)

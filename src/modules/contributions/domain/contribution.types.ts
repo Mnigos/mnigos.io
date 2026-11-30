@@ -143,7 +143,7 @@ export interface DayPanelRepository {
 	name: string
 	counts: RepositoryDayCounts
 	pullRequests: DayPanelPullRequest[]
-	earlierPullRequests: DayPanelPullRequest[]
+	otherDayPullRequests: DayPanelPullRequest[]
 	commits: DayPanelCommit[]
 }
 
