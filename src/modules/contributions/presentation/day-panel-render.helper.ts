@@ -174,7 +174,6 @@ function renderGitLab(kinds: Readonly<Record<string, number>>) {
 	return line
 }
 
-/** The lines under the header: public repositories, then rigtch.fm and other private work, or a note when the count cannot be split, then GitLab. */
 export function renderDayRows({
 	repositories,
 	rigtchFm,
