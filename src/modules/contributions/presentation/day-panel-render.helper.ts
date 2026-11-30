@@ -57,7 +57,6 @@ function formatCounts(counts: readonly Count[]) {
 		.join(copy.countSeparator)
 }
 
-/** No copy names a created repository, so it counts as a plain contribution. */
 function formatRepositoryCounts([
 	commits,
 	pullRequests,
@@ -70,7 +69,7 @@ function formatRepositoryCounts([
 		[commits, copy.commitsOne, copy.commitsMany],
 		[reviews, copy.reviewsOne, copy.reviewsMany],
 		[issues, copy.issuesOne, copy.issuesMany],
-		[created, copy.detailTotalOne, copy.detailTotalMany],
+		[created, copy.repositoriesCreatedOne, copy.repositoriesCreatedMany],
 	])
 }
 
@@ -116,7 +115,7 @@ function renderRepository({
 	name,
 	counts,
 	pullRequests,
-	earlierPullRequests,
+	otherDayPullRequests,
 	commits,
 }: DayPanelRepository) {
 	const groups: ItemGroup[] = [
@@ -125,8 +124,8 @@ function renderRepository({
 			items: pullRequests.map(item => renderPullRequest(name, item)),
 		},
 		{
-			template: 'group-earlier',
-			items: earlierPullRequests.map(item => renderPullRequest(name, item)),
+			template: 'group-other-day',
+			items: otherDayPullRequests.map(item => renderPullRequest(name, item)),
 		},
 		{
 			template: 'group-loose',
