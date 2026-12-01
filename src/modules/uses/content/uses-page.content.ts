@@ -10,7 +10,7 @@ export const USES_PAGE = usesPageSchema.parse({
 	defaults: {
 		heading: 'What I build with today',
 		intro: {
-			text: 'My defaults for a new project. Everything I have used, and where, is on Work.',
+			text: 'Everything I have used, and where, is on Work.',
 			link: { label: 'Work', url: '/work' },
 		},
 		rows: [
