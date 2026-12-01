@@ -57,7 +57,6 @@ export const usesPageSchema = z.object({
 	title: textSchema,
 	description: textSchema,
 	heading: textSchema,
-	lede: textSchema,
 	defaults: labelSectionSchema,
 	agents: toolSectionSchema,
 	desk: toolSectionSchema,

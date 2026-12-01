@@ -42,11 +42,9 @@ const productHistoryEntrySchema = z.object({
 export const productSchema = z.object({
 	name: textSchema,
 	url: z.url(),
-	kind: textSchema,
 	tagline: textSchema,
 	summary: textSchema,
 	whatIDo: textSchema,
-	stack: textSchema,
 	commitStripLegend: textSchema,
 	facts: z.array(productFactSchema),
 	pageFacts: z.array(productFactSchema),
@@ -108,6 +106,6 @@ export const profileSchema = z.object({
 		projects: z.array(openSourceProjectSchema),
 	}),
 	stack: z.array(stackGroupSchema),
-	work: z.object({ intro: textSchema, weeklyStripLegend: textSchema }),
+	work: z.object({ weeklyStripLegend: textSchema }),
 })
 export type Profile = z.infer<typeof profileSchema>
