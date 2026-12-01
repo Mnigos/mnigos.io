@@ -29,19 +29,32 @@ describe('PRODUCT', () => {
 		).toStrictEqual([
 			{ value: 73_000, label: 'listeners' },
 			{ value: 362_000_000, label: 'plays stored' },
-			{ value: '2024-03', label: 'every play saved since' },
-			{ value: '2026-03', label: 'paid plan live' },
+			{ value: 11_400, label: 'weekly visitors' },
+			{ value: 81_000, label: 'quarterly search clicks' },
 		])
 	})
 
-	test('sources and dates the new every-play fact', () => {
-		expect(PROFILE.product.pageFacts[2]).toStrictEqual({
-			value: '2024-03',
-			label: 'every play saved since',
-			source:
-				"Igor's post src/content/blog/why-rigtch-fm-stores-every-play.mdx",
-			checkedOn: '2026-11-25',
-		})
+	test('sources and dates the new visitor and search page facts', () => {
+		const facts = PROFILE.product.pageFacts.slice(2)
+
+		expect(
+			facts.map(({ source, checkedOn }) => ({ source, checkedOn }))
+		).toStrictEqual([
+			{
+				source:
+					'PostHog, project rigtch.fm: 11,409 people with a page view in the week of 2026-11-09',
+				checkedOn: '2026-12-01',
+			},
+			{
+				source:
+					'Google Search Console, rigtch.fm: 81,174 clicks from 2026-08-25 to 2026-11-24',
+				checkedOn: '2026-11-26',
+			},
+		])
+		for (const fact of facts) {
+			expect(fact.source.trim().length).toBeGreaterThan(0)
+			expect(fact.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/u)
+		}
 	})
 
 	test('keeps the history months and titles in chronological order', () => {
@@ -89,8 +102,6 @@ describe('PRODUCT', () => {
 	test('reuses the same fact objects across the strips and history', () => {
 		expect(PRODUCT.pageFacts[0]).toBe(PRODUCT.facts[0])
 		expect(PRODUCT.pageFacts[1]).toBe(PRODUCT.facts[1])
-		expect(PRODUCT.pageFacts[3]).toBe(PRODUCT.facts[2])
-		expect(PRODUCT.history[1].month).toBe(PRODUCT.pageFacts[2])
 		expect(PRODUCT.history[2].month).toBe(OLD_WEB_STACK_UNTIL)
 		expect(PRODUCT.history[3].month).toBe(PRODUCT.facts[2])
 	})
