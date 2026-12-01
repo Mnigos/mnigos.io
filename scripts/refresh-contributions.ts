@@ -81,9 +81,6 @@ function annotate({ message, warn }: Annotation) {
 	console.info(warn ? `::warning::${message}` : message)
 }
 
-/** A stack line of this repository's own code, after the message header is cut off. */
-const FRAME_PATTERN = /^\s+at .*?\/((?:src|scripts)\/[\w./-]+\.ts):(\d+)/u
-
 function getDayDetailPath(year: number) {
 	return join(INFRASTRUCTURE_PATH, `day-details-${year}.snapshot.json`)
 }
@@ -223,21 +220,15 @@ async function refreshRigtchFmSnapshots(token: string | undefined) {
 		)
 }
 
-/** The error's class and the first line of this repository's code it passed through: a message can carry response text, a stack frame cannot. */
+/** Only the class of the error: its message and its stack can both carry response text, and the refresh logs are public. */
 function describeUnexpected(error: unknown) {
-	if (!(error instanceof Error)) return 'error'
+	try {
+		const name = error instanceof Error ? error.name : ''
 
-	const name = /^\w+$/u.test(error.name) ? error.name : 'Error'
-	const header = String(error)
-	const frames = error.stack?.startsWith(header)
-		? error.stack.slice(header.length).split('\n')
-		: []
-	const frame = frames
-		.filter(line => !line.includes('node_modules'))
-		.map(line => FRAME_PATTERN.exec(line))
-		.find(match => match !== null)
-
-	return frame ? `${name} at ${frame[1]}:${frame[2]}` : name
+		return /^\w{1,40}$/u.test(name) ? name : 'error'
+	} catch {
+		return 'error'
+	}
 }
 
 const token = env.GH_CONTRIBUTIONS_TOKEN

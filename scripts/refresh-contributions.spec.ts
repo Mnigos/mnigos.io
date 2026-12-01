@@ -189,7 +189,22 @@ const publicRepository = {
 }
 
 describe('refresh-contributions day detail', () => {
-	it('names only the class and a frame of this repository for an unexpected error, never its message', async () => {
+	it('falls back to a fixed word when reading the error class itself fails', async () => {
+		const failure = new Error('fixture/private-project')
+		Object.defineProperty(failure, 'name', {
+			get: () => {
+				throw new Error('fixture/private-project from a getter')
+			},
+		})
+		fetchRepositories.mockRejectedValueOnce(failure)
+		await refreshWithToken(token)
+		expect(vi.mocked(console.error)).toHaveBeenCalledWith(
+			'The contributions refresh failed with an unexpected error'
+		)
+		expect(process.exitCode).toBe(1)
+	})
+
+	it('names only the class of an unexpected error, never its message or stack', async () => {
 		const failure = new TypeError(
 			'fixture/private-project https://example.test/scripts/private-project.ts:42\n    at leak (/x/scripts/private-project.ts:7:1)'
 		)
@@ -221,9 +236,7 @@ describe('refresh-contributions day detail', () => {
 			expect(fetchPulls).not.toHaveBeenCalled()
 			expect(console.error).toHaveBeenCalledWith(
 				stage === 'unexpected'
-					? expect.stringMatching(
-							/^The contributions refresh failed with an unexpected Error at (?:src|scripts)\/[\w./-]+:\d+$/u
-						)
+					? 'The contributions refresh failed with an unexpected Error'
 					: failure.message
 			)
 			expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
