@@ -53,7 +53,6 @@ export const RIGTCH_PAGE = {
 			},
 		],
 	},
-	whatIDoHeading: 'What I do',
 	historyHeading: 'History',
 	stack: {
 		heading: 'Stack',
@@ -67,5 +66,4 @@ export const RIGTCH_PAGE = {
 		],
 	},
 	posts: { heading: 'Posts about it', tag: 'rigtch' },
-	closingText: 'Connect Spotify to see your own numbers.',
 } as const

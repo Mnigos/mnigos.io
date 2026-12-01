@@ -6,7 +6,6 @@ export const USES_PAGE = usesPageSchema.parse({
 	description:
 		'What Igor Makowski builds with today, the coding agents he works with and the tools on his desk.',
 	heading: 'Uses',
-	lede: 'What I build with today and the tools on my desk.',
 	defaults: {
 		heading: 'What I build with today',
 		intro: {
