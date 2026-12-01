@@ -72,7 +72,7 @@ export const USES_PAGE = usesPageSchema.parse({
 			},
 			{
 				tools: [{ name: 'Phone' }],
-				text: "For running coding agents on the go, which happens far more often than I'd like to admit.",
+				text: 'For running coding agents on the go.',
 			},
 		],
 	},
