@@ -91,9 +91,7 @@ describe('USES_PAGE', () => {
 			USES_PAGE.agents.entries.find(entry =>
 				entry.tools.some(tool => tool.name === 'Phone')
 			)?.text
-		).toBe(
-			"For running coding agents on the go, which happens far more often than I'd like to admit."
-		)
+		).toBe('For running coding agents on the go.')
 	})
 
 	it('uses https tool URLs and the approved Soonlane, Work and rigtch links', () => {
@@ -105,7 +103,7 @@ describe('USES_PAGE', () => {
 			url: 'https://soonlane.com',
 		})
 		expect(USES_PAGE.defaults.intro).toStrictEqual({
-			text: 'My defaults for a new project. Everything I have used, and where, is on Work.',
+			text: 'Everything I have used, and where, is on Work.',
 			link: { label: 'Work', url: '/work' },
 		})
 		expect(

@@ -24,9 +24,8 @@ function hasPrivateDetails(value: string): boolean {
 }
 
 describe('PROFILE', () => {
-	test('keeps the approved work intro and weekly strip legend', () => {
+	test('keeps the approved work weekly strip legend', () => {
 		expect(PROFILE.work).toStrictEqual({
-			intro: 'My own product first, then my jobs, newest first.',
 			weeklyStripLegend:
 				'One square is one week of my GitHub and GitLab contributions.',
 		})

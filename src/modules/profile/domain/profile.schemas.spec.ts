@@ -110,21 +110,18 @@ describe('profileSchema', () => {
 		])
 	})
 
-	test.each(['intro', 'weeklyStripLegend'] as const)(
-		'rejects missing work.%s',
-		field => {
-			const profile = structuredClone(PROFILE)
-			Reflect.deleteProperty(profile.work, field)
+	test('rejects missing work.weeklyStripLegend', () => {
+		const profile = structuredClone(PROFILE)
+		Reflect.deleteProperty(profile.work, 'weeklyStripLegend')
 
-			const result = profileSchema.safeParse(profile)
+		const result = profileSchema.safeParse(profile)
 
-			expect(result.success).toBe(false)
-			expect(result.error?.issues.map(issue => issue.path)).toContainEqual([
-				'work',
-				field,
-			])
-		}
-	)
+		expect(result.success).toBe(false)
+		expect(result.error?.issues.map(issue => issue.path)).toContainEqual([
+			'work',
+			'weeklyStripLegend',
+		])
+	})
 
 	test('rejects a missing source', () => {
 		const profile = structuredClone(PROFILE)
@@ -263,13 +260,6 @@ describe('profileSchema', () => {
 				profile.name = ''
 			},
 			path: ['name'],
-		},
-		{
-			name: 'work intro',
-			mutate: profile => {
-				profile.work.intro = ''
-			},
-			path: ['work', 'intro'],
 		},
 		{
 			name: 'work weekly strip legend',
