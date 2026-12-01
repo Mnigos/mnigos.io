@@ -99,9 +99,10 @@ showed a streak of 0 to a user who had listened for 1,523 days in a row.
 
 The next day I measured the database. It held 116 GB, and Postgres's own buffer
 was 512 MB. The rest of the memory in use was the operating system's file cache,
-which grows to whatever the instance has. The memory had never been a leak. The
-bill follows the instance size, and the database can run on a smaller instance
-only when its queries read less data.
+which grows to whatever the instance has. The memory had never been a leak.
+Railway counts that cache as memory in use, so it bills the database for as much
+memory as its instance allows. The database can run on a smaller instance only
+when its queries read less data.
 
 The table of plays had 177.6 million rows by then, in 24 GB of data and 82 GB of
 indexes. One 12 GB index had been used twice. I dropped four of the ten indexes
