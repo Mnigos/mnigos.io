@@ -300,6 +300,11 @@
 		background: var(--color-accent);
 		color: var(--color-on-accent);
 	}
+
+	:where(a, button, summary):focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
 }
 
 /* Day tooltip from the cell's data attributes: ::before is the panel with the count, ::after writes the date and the split over it. The open cell sits above the sticky header (z-index 1). */
