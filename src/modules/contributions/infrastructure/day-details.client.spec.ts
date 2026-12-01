@@ -320,4 +320,45 @@ describe('fetchRepositoryContributions', () => {
 			expect(result.truncated).toBe(count === 100)
 		}
 	)
+
+	it('skips entries, repositories and nodes GitHub hides as null instead of failing', async () => {
+		const occurredAt = '2026-07-01T07:00:00Z'
+		stubCollections(({ variables }) =>
+			variables.from?.startsWith('2026')
+				? collection({
+						commitContributionsByRepository: [
+							null,
+							{ repository: null, contributions: connection([{ occurredAt }]) },
+							{
+								repository,
+								contributions: connection([
+									null,
+									{ occurredAt, commitCount: 2 },
+								]),
+							},
+						],
+						repositoryContributions: connection([null]),
+					})
+				: collection()
+		)
+
+		const result = await fetchRepositoryContributions(token)
+
+		expect(result.repositories).toEqual([
+			{
+				id: repository.id,
+				nameWithOwner: repository.nameWithOwner,
+				isFork: false,
+			},
+		])
+		expect(result.contributions).toEqual([
+			{
+				repositoryId: repository.id,
+				date: '2026-07-01',
+				column: 'commits',
+				count: 2,
+			},
+		])
+		expect(result.truncated).toBe(false)
+	})
 })

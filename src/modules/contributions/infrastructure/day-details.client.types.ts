@@ -24,9 +24,10 @@ export interface ContributionNode {
 	repository?: Repository
 }
 
-interface RepositoryContributions {
-	repository: Repository
-	contributions: Connection<ContributionNode>
+/** GitHub leaves an entry, its repository or a node `null` when the token cannot see it. */
+export interface RepositoryContributions {
+	repository: Repository | null
+	contributions: Connection<ContributionNode | null>
 }
 
 type ContributionField =
@@ -37,8 +38,8 @@ type ContributionField =
 
 type ContributionsCollection = Record<
 	ContributionField,
-	RepositoryContributions[]
-> & { repositoryContributions: Connection<ContributionNode> }
+	(RepositoryContributions | null)[]
+> & { repositoryContributions: Connection<ContributionNode | null> }
 
 export interface CollectionQuery {
 	viewer: { id: string; contributionsCollection: ContributionsCollection }

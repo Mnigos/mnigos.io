@@ -220,6 +220,18 @@ async function refreshRigtchFmSnapshots(token: string | undefined) {
 		)
 }
 
+/** The error's class and the first line of this repository's code it passed through: a message can carry response text, a stack frame cannot. */
+function describeUnexpected(error: unknown) {
+	if (!(error instanceof Error)) return 'error'
+
+	const frame = error.stack
+		?.split('\n')
+		.map(line => /(?:src|scripts)\/[\w./-]+:\d+/u.exec(line)?.[0])
+		.find(Boolean)
+
+	return frame ? `${error.name} at ${frame}` : error.name
+}
+
 const token = env.GH_CONTRIBUTIONS_TOKEN
 
 if (!token)
@@ -234,7 +246,7 @@ try {
 	console.error(
 		error instanceof GitHubContributionsError
 			? error.message
-			: 'The contributions refresh failed with an unexpected error'
+			: `The contributions refresh failed with an unexpected ${describeUnexpected(error)}`
 	)
 	process.exitCode = 1
 }
