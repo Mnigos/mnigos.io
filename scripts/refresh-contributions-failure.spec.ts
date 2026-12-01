@@ -76,8 +76,7 @@ describe('refresh-contributions unexpected failures', () => {
 		],
 		[
 			'a non-string class',
-			() =>
-				Object.assign(new Error('x'), { name: ['fixture/private-project'] }),
+			() => Object.assign(new Error('x'), { name: ['TypeError'] }),
 			'error',
 		],
 		[
