@@ -220,14 +220,24 @@ async function refreshRigtchFmSnapshots(token: string | undefined) {
 		)
 }
 
-/** Only the class of the error: its message and its stack can both carry response text, and the refresh logs are public. */
-function describeUnexpected(error: unknown) {
-	try {
-		const name = error instanceof Error ? error.name : ''
+const UNEXPECTED_FAILURE = 'The contributions refresh failed with an unexpected'
 
-		return /^\w{1,40}$/u.test(name) ? name : 'error'
+/** Our own fixed text, or else only the class of the error: its message and its stack can both carry response text, and the refresh logs are public. */
+function describeRefreshFailure(error: unknown) {
+	try {
+		if (
+			error instanceof GitHubContributionsError &&
+			typeof error.message === 'string'
+		)
+			return error.message
+
+		const name: unknown = error instanceof Error ? error.name : undefined
+
+		return typeof name === 'string' && /^\w{1,40}$/u.test(name)
+			? `${UNEXPECTED_FAILURE} ${name}`
+			: `${UNEXPECTED_FAILURE} error`
 	} catch {
-		return 'error'
+		return `${UNEXPECTED_FAILURE} error`
 	}
 }
 
@@ -242,10 +252,6 @@ try {
 	await refreshGitHub(token)
 	await refreshRigtchFmSnapshots(env.RIGTCH_REPO_TOKEN)
 } catch (error) {
-	console.error(
-		error instanceof GitHubContributionsError
-			? error.message
-			: `The contributions refresh failed with an unexpected ${describeUnexpected(error)}`
-	)
+	console.error(describeRefreshFailure(error))
 	process.exitCode = 1
 }
