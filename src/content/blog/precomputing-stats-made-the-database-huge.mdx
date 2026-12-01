@@ -97,16 +97,50 @@ average, because Postgres had stale statistics for that table and estimated one
 eligible row. Streaks compare the last summarized day with today, so the app
 showed a streak of 0 to a user who had listened for 1,523 days in a row.
 
-The next day I measured the database. It held 116 GB, and Postgres's own buffer
-was 512 MB. The rest of the memory in use was the operating system's file cache,
-which grows to whatever the instance has. The memory had never been a leak.
-Railway counts that cache as memory in use, so it bills the database for as much
-memory as its instance allows. The database can run on a smaller instance only
-when its queries read less data.
+The next day I measured the database. It held 116 GB, and Postgres's own cache
+was 512 MB. The rest of the memory in use was the operating system's page cache.
+The memory had never been a leak.
 
 The table of plays had 177.6 million rows by then, in 24 GB of data and 82 GB of
 indexes. One 12 GB index had been used twice. I dropped four of the ten indexes
 and rebuilt the rest, which left 36 GB of indexes.
+
+## What I had to learn about Postgres memory
+
+These problems made me learn Postgres much more deeply than I had before. For
+six months I had read one memory graph without knowing what it was made of.
+
+Postgres keeps data in memory in two places. The first is shared buffers, its
+own cache of 8 kB pages from tables and indexes. Postgres allocates it when the
+server starts, every connection shares it, and the `shared_buffers` setting
+fixes its size. Mine was 512 MB.
+
+The second is the operating system's page cache. Postgres reads and writes its
+data files through the kernel, and Linux keeps recently read file pages in
+whatever memory is free. A page that Postgres drops from shared buffers is often
+still in the page cache, so the next read of it does not reach the disk.
+Postgres relies on this. Its documentation suggests 25% of the machine's memory
+for shared buffers as a starting value and expects the system to cache the rest.
+
+Neither cache is the memory a query sorts or hashes in. That is `work_mem`, a
+limit for each sort or hash operation. An operation that needs more memory than
+the limit writes temporary files. The 36 GB of temporary files in May came from
+this limit.
+
+Together these mean that a Postgres database larger than its memory uses all
+the memory it is given. Shared buffers stay at their fixed size and the page
+cache grows until the instance is full. For a 116 GB database on a 4 GB
+instance, a flat line at the limit is the normal state. More memory moves the
+line up to the new limit.
+
+Railway counts the page cache as memory in use, so it bills the database for as
+much memory as its instance allows. The database can run on a smaller instance
+only when its queries read less data.
+
+So the memory graph does not show whether the database is healthy. Three other
+numbers do: the cache hit rate, which was 91.7% on October 2, the temporary
+files each statement writes, and the time each statement spends reading from
+disk. Postgres reports them in `pg_stat_database` and `pg_stat_statements`.
 
 ## Where it is now
 
