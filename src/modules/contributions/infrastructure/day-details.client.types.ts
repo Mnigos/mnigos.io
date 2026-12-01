@@ -50,7 +50,10 @@ export interface HistoryNode {
 	authoredDate: string
 	messageHeadline: string
 	associatedPullRequests: {
-		nodes: { number: number; repository: { id: string; isPrivate: boolean } }[]
+		nodes: ({
+			number: number
+			repository: { id: string; isPrivate: boolean }
+		} | null)[]
 	}
 }
 
@@ -58,7 +61,7 @@ export interface HistoryQuery {
 	node: {
 		isPrivate: boolean
 		defaultBranchRef: {
-			target: { history?: Connection<HistoryNode> } | null
+			target: { history?: Connection<HistoryNode | null> } | null
 		} | null
 	} | null
 }

@@ -81,6 +81,9 @@ function annotate({ message, warn }: Annotation) {
 	console.info(warn ? `::warning::${message}` : message)
 }
 
+/** A stack line of this repository's own code, after the message header is cut off. */
+const FRAME_PATTERN = /^\s+at .*?\/((?:src|scripts)\/[\w./-]+\.ts):(\d+)/u
+
 function getDayDetailPath(year: number) {
 	return join(INFRASTRUCTURE_PATH, `day-details-${year}.snapshot.json`)
 }
@@ -224,12 +227,17 @@ async function refreshRigtchFmSnapshots(token: string | undefined) {
 function describeUnexpected(error: unknown) {
 	if (!(error instanceof Error)) return 'error'
 
-	const frame = error.stack
-		?.split('\n')
-		.map(line => /(?:src|scripts)\/[\w./-]+:\d+/u.exec(line)?.[0])
-		.find(Boolean)
+	const name = /^\w+$/u.test(error.name) ? error.name : 'Error'
+	const header = String(error)
+	const frames = error.stack?.startsWith(header)
+		? error.stack.slice(header.length).split('\n')
+		: []
+	const frame = frames
+		.filter(line => !line.includes('node_modules'))
+		.map(line => FRAME_PATTERN.exec(line))
+		.find(match => match !== null)
 
-	return frame ? `${error.name} at ${frame}` : error.name
+	return frame ? `${name} at ${frame[1]}:${frame[2]}` : name
 }
 
 const token = env.GH_CONTRIBUTIONS_TOKEN

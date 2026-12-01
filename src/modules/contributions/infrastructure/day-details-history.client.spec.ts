@@ -81,7 +81,7 @@ function historyNode(overrides: Partial<HistoryNode> = {}): HistoryNode {
 }
 
 function historyResponse(
-	nodes: HistoryNode[],
+	nodes: (HistoryNode | null)[],
 	cursor: string | null = null,
 	isPrivate = false
 ) {
@@ -245,6 +245,40 @@ describe('fetchCommitHistories', () => {
 			expect(inspect(failure, { depth: Infinity })).not.toContain(privateText)
 		}
 	)
+
+	it('skips history and linked pull request nodes GitHub hides as null', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn<typeof fetch>().mockResolvedValueOnce(
+				Response.json(
+					historyResponse([
+						null,
+						historyNode({
+							associatedPullRequests: {
+								nodes: [
+									null,
+									{
+										number: 4,
+										repository: { id: repository.id, isPrivate: false },
+									},
+								],
+							},
+						}),
+					])
+				)
+			)
+		)
+
+		const [history] = await fetchCommitHistories(
+			[window],
+			'VIEWER_FIXTURE',
+			token
+		)
+
+		expect(history?.commits.map(({ commit }) => commit)).toEqual([
+			['a'.repeat(40), 'Fixture headline', 4],
+		])
+	})
 
 	it('makes no request for no history windows', async () => {
 		expect(await fetchCommitHistories([], 'VIEWER_FIXTURE', token)).toEqual([])

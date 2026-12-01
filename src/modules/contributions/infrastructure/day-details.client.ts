@@ -324,7 +324,10 @@ function toDatedCommit(
 	{ oid, authoredDate, messageHeadline, associatedPullRequests }: HistoryNode
 ): DatedCommit {
 	const pullRequest = associatedPullRequests.nodes.find(
-		({ repository }) => repository.id === repositoryId && !repository.isPrivate
+		node =>
+			node !== null &&
+			node.repository.id === repositoryId &&
+			!node.repository.isPrivate
 	)
 	const commit: DayCommit = pullRequest
 		? [oid, messageHeadline, pullRequest.number]
@@ -361,10 +364,10 @@ async function fetchHistoryPages(
 
 	return hasNextPage && endCursor
 		? [
-				...history.nodes,
+				...history.nodes.filter(node => node !== null),
 				...(await fetchHistoryPages({ ...window, cursor: endCursor }, request)),
 			]
-		: history.nodes
+		: history.nodes.filter(node => node !== null)
 }
 
 /** One window at a time keeps clear of GitHub's secondary rate limits. */

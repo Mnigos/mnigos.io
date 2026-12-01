@@ -189,6 +189,19 @@ const publicRepository = {
 }
 
 describe('refresh-contributions day detail', () => {
+	it('names only the class and a frame of this repository for an unexpected error, never its message', async () => {
+		const failure = new TypeError(
+			'fixture/private-project https://example.test/scripts/private-project.ts:42\n    at leak (/x/scripts/private-project.ts:7:1)'
+		)
+		fetchRepositories.mockRejectedValueOnce(failure)
+		await refreshWithToken(token)
+		const printed = JSON.stringify(vi.mocked(console.error).mock.calls)
+		expect(printed).not.toContain('private-project')
+		expect(printed).toMatch(
+			/unexpected TypeError( at (?:src|scripts)\/[\w./-]+\.ts:\d+)?"/u
+		)
+	})
+
 	it.each(['list', 'history', 'unexpected'])(
 		'writes nothing and logs only safe text after a %s failure',
 		async stage => {
