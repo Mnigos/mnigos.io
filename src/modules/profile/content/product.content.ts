@@ -22,6 +22,22 @@ export const PLAYS_STORED = numberFactSchema.parse({
 	checkedOn: '2026-11-25',
 })
 
+const WEEKLY_VISITORS = numberFactSchema.parse({
+	value: 11_400,
+	label: 'weekly visitors',
+	source:
+		'PostHog, project rigtch.fm: 11,409 people with a page view in the week of 2026-11-09',
+	checkedOn: '2026-12-01',
+})
+
+const SEARCH_CLICKS = numberFactSchema.parse({
+	value: 81_000,
+	label: 'quarterly search clicks',
+	source:
+		'Google Search Console, rigtch.fm: 81,174 clicks from 2026-08-25 to 2026-11-24',
+	checkedOn: '2026-11-26',
+})
+
 const EVERY_PLAY_SAVED_SINCE = monthFactSchema.parse({
 	value: '2024-03',
 	label: 'every play saved since',
@@ -47,18 +63,15 @@ export const OLD_WEB_STACK_UNTIL = monthFactSchema.parse({
 export const PRODUCT = {
 	name: 'rigtch.fm',
 	url: 'https://rigtch.fm',
-	kind: 'own product',
 	tagline: 'Built and run solo',
 	summary:
 		'Spotify listening stats available all year, not just during Wrapped. Listeners connect their Spotify account, import their full listening history and get shareable top artists and tracks.',
 	whatIDo:
 		'I build and run it alone: API, web app, billing, SEO and support. Most of the traffic comes from Google search.',
-	stack:
-		'TypeScript, NestJS on Bun, PostgreSQL, BullMQ, TanStack Start, oRPC, hosted on Railway.',
 	commitStripLegend:
 		'One square is one week of my git commits to rigtch.fm since November 2022.',
 	facts: [LISTENERS, PLAYS_STORED, PAID_PLAN_LIVE],
-	pageFacts: [LISTENERS, PLAYS_STORED, EVERY_PLAY_SAVED_SINCE, PAID_PLAN_LIVE],
+	pageFacts: [LISTENERS, PLAYS_STORED, WEEKLY_VISITORS, SEARCH_CLICKS],
 	history: [
 		{
 			month: {

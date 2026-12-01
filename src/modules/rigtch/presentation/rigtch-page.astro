@@ -35,7 +35,7 @@ const today = new Date().toISOString().slice(0, 10)
   </div>
 
   <div class="mt-6.5">
-    <ProductFacts product={product} facts={product.pageFacts.filter(({ value }) => typeof value === 'number')} factsOnly />
+    <ProductFacts product={product} facts={product.pageFacts} factsOnly />
   </div>
 
   <WeeklyStrip
