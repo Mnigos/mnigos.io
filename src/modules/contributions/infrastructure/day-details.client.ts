@@ -22,6 +22,7 @@ import type {
 	HistoryRequest,
 	PageRequest,
 	Repository,
+	RepositoryContributions,
 	YearRange,
 } from './day-details.client.types'
 
@@ -110,6 +111,20 @@ export const HISTORY_QUERY = `query ($id: ID!, $author: ID!, $since: GitTimestam
 	}
 }`
 
+function getVisibleEntries(
+	entries: readonly (RepositoryContributions | null)[]
+) {
+	return entries.flatMap(entry =>
+		entry?.repository
+			? [{ repository: entry.repository, contributions: entry.contributions }]
+			: []
+	)
+}
+
+function getVisibleNodes(nodes: readonly (ContributionNode | null)[]) {
+	return nodes.filter(node => node !== null)
+}
+
 function assertPublic(repositories: readonly Pick<Repository, 'isPrivate'>[]) {
 	if (repositories.some(({ isPrivate }) => isPrivate))
 		throw new GitHubContributionsError(
@@ -130,7 +145,10 @@ async function fetchRemainingNodes(
 		{ from, to, after: cursor }
 	)
 	const collection = data.viewer.contributionsCollection
-	const entries = field === 'repositoryContributions' ? [] : collection[field]
+	const entries =
+		field === 'repositoryContributions'
+			? []
+			: getVisibleEntries(collection[field])
 
 	assertPublic(entries.map(({ repository }) => repository))
 
@@ -149,33 +167,33 @@ async function fetchRemainingNodes(
 
 	return hasNextPage && endCursor
 		? [
-				...connection.nodes,
+				...getVisibleNodes(connection.nodes),
 				...(await fetchRemainingNodes(
 					{ ...page, cursor: endCursor },
 					repositoryId,
 					request
 				)),
 			]
-		: connection.nodes
+		: getVisibleNodes(connection.nodes)
 }
 
 async function getAllNodes(
 	range: YearRange,
 	field: PageRequest['field'],
-	{ pageInfo, nodes }: Connection<ContributionNode>,
+	{ pageInfo, nodes }: Connection<ContributionNode | null>,
 	repositoryId: string | undefined,
 	request: typeof graphql
 ) {
 	return pageInfo.hasNextPage && pageInfo.endCursor
 		? [
-				...nodes,
+				...getVisibleNodes(nodes),
 				...(await fetchRemainingNodes(
 					{ ...range, field, cursor: pageInfo.endCursor },
 					repositoryId,
 					request
 				)),
 			]
-		: nodes
+		: getVisibleNodes(nodes)
 }
 
 /** Commit contributions sit at midnight Pacific of their calendar day, so their UTC date is the calendar day; every other kind is an instant. */
@@ -201,7 +219,8 @@ async function fetchYear(year: number, request: typeof graphql) {
 	const lists = BY_REPOSITORY.map(({ column, field }) => ({
 		column,
 		field,
-		entries: collection[field],
+		entries: getVisibleEntries(collection[field]),
+		listed: collection[field].length,
 	}))
 	const repositories = lists.flatMap(({ entries }) =>
 		entries.map(({ repository }) => repository)
@@ -269,7 +288,7 @@ async function fetchYear(year: number, request: typeof graphql) {
 					: []
 			),
 		],
-		truncated: lists.some(({ entries }) => entries.length >= MAX_REPOSITORIES),
+		truncated: lists.some(({ listed }) => listed >= MAX_REPOSITORIES),
 	}
 }
 

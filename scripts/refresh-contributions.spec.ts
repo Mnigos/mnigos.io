@@ -208,7 +208,9 @@ describe('refresh-contributions day detail', () => {
 			expect(fetchPulls).not.toHaveBeenCalled()
 			expect(console.error).toHaveBeenCalledWith(
 				stage === 'unexpected'
-					? 'The contributions refresh failed with an unexpected error'
+					? expect.stringMatching(
+							/^The contributions refresh failed with an unexpected Error at (?:src|scripts)\/[\w./-]+:\d+$/u
+						)
 					: failure.message
 			)
 			expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
