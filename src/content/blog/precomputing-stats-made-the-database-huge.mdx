@@ -1,0 +1,180 @@
+---
+title: Precomputing stats made the app fast and the database huge
+description: rigtch.fm computed every statistic at request time until the API started timing out. Precomputed tables fixed the speed and grew to about 60 GB, so I designed them a second time.
+publishedAt: 2026-12-01
+tags:
+  - rigtch
+  - postgres
+---
+
+In the [previous post](/blog/why-rigtch-fm-stores-every-play) I described how
+rigtch.fm saves every Spotify play to its own table and computes every statistic
+from it. Until May 2026 it computed them when someone opened a page.
+
+That was too slow, so I moved the work into precomputed tables. The app got
+fast, and the precomputed tables grew to about 60 GB in a database of about
+100 GB. Then I designed them again.
+
+## The slow version
+
+Every page ran its aggregation over raw plays. The leaderboard grouped the plays
+of every public user on each request. Top items, totals and reports did the same
+for one user over ranges as long as their whole history.
+
+In early May, Sentry showed the leaderboard query at 4.6 seconds on average over
+14,030 calls in 30 days, with a p95 of 15 seconds and a worst case of 220
+seconds. An earlier Redis cache had not solved it. Its entries often revalidated
+despite long expiry times, it kept large responses in memory, and it cost about
+$6 a month, so I had removed it.
+
+On May 12 the API started answering 502. Sign-in took about a minute while CPU
+stayed low. The logs showed top items, leaderboard and totals queries running
+for about 60 seconds each. The API had a pool of 5 database connections, so five
+slow queries were enough to make every other request wait, sign-in included.
+
+Two changes kept the API up while I worked on the cause. Sign-in, sessions and
+settings got a small connection pool of their own, and background workers got
+another. And the heavy queries got more sort memory inside their own
+transaction, because one of them had written 36 GB of temporary files with the
+global `work_mem` at 4 MB:
+
+```sql
+select set_config('work_mem', '16MB', true)
+```
+
+## Precomputing
+
+The queries were slow because they read raw plays, so between May 4 and May 23 I
+stopped reading raw plays in requests. The leaderboard and the totals got
+summary tables. Top items got a daily summary with one row per user, track and
+day, and snapshots built from it. Streaks got stored state. A scheduled job
+refreshed all of it about every 6 hours for users with new plays.
+
+It worked. By May 23 the leaderboard was fast and the short profile ranges
+loaded without a wait.
+
+## The database swelled
+
+The daily track summary had about 19 million rows. The table of plays had about
+23 million. A summary with 83% of the rows of its source saves almost nothing,
+and it carried its own indexes on top.
+
+The refresh was worse than the size. A normal sync adds a few days of plays, but
+the refresh deleted and rebuilt the user's daily rows, snapshots, first-play
+rows, totals and streak for their whole history. Every rewrite produced
+write-ahead log, dead rows and index churn.
+
+On May 29 two refresh jobs wrote the same snapshot rows, and the duplicate-key
+errors came fast enough to hit Railway's log rate limit. Two days later
+Postgres memory was spiking to about 32 GB during refresh runs. Railway bills
+memory by use, at $10 per GB a month.
+
+On May 31 I limited the scheduled refresh to paying users, which cut the work by
+a factor of about 500. Free users kept the short ranges, read from raw plays.
+That was an emergency measure until the design was fixed.
+
+## The second design
+
+The first design precomputed generic tables. A daily summary per track can
+answer any question about any range, so it has to be nearly as detailed as the
+plays. The second design, written down on May 29, precomputes what a page shows
+and nothing else.
+
+It rests on four rules. A read model belongs to one page and holds only what
+that page displays. Statistics may be 2 to 6 hours old. A refresh applies the
+new plays and never rebuilds a user's history. Every derived table has a
+retention rule, and a nightly job enforces it.
+
+I did not add event sourcing, Kafka or a second database. The table of plays
+stays the source of truth, and everything else can be rebuilt from it. On July 8
+the old tables were dropped.
+
+## What I found in October
+
+On October 1 the read models were 66 hours behind, with 183,999 events waiting
+in a queue table. The query that claims the next 50 events took 138 seconds on
+average, because Postgres had stale statistics for that table and estimated one
+eligible row. Streaks compare the last summarized day with today, so the app
+showed a streak of 0 to a user who had listened for 1,523 days in a row.
+
+The next day I measured the database. It held 116 GB, and Postgres's own buffer
+was 512 MB. The rest of the memory in use was the operating system's file cache,
+which grows to whatever the instance has. The memory had never been a leak. The
+bill follows the instance size, and the database can run on a smaller instance
+only when its queries read less data.
+
+The table of plays had 177.6 million rows by then, in 24 GB of data and 82 GB of
+indexes. One 12 GB index had been used twice. I dropped four of the ten indexes
+and rebuilt the rest, which left 36 GB of indexes.
+
+## Where it is now
+
+Over the last 30 days Sentry shows the leaderboard query at 92 ms on average
+over 67,180 calls, with a p95 of 382 ms. The database runs on a 4 GB instance
+and its memory is flat.
+
+The memory bill did not go down. In early May Postgres memory cost $20 to $30 a
+month, and 4 GB at $10 per GB is $40. It did not grow much either, while the
+data did. The table of plays had about 23 million rows in May and 362 million on
+November 24, 128 GB with its indexes.
+
+## The architecture today
+
+```text
+Spotify sync, ZIP import
+        |
+        v
+plays           one row per play, kept forever
+        |       the same transaction writes an event
+        v
+outbox  ->  dispatcher  ->  projection workers
+        |
+        v
+rollups         per user and day
+                per user, day and item
+                per user and item
+        |
+        v
+read models     user summary, leaderboard ranges,
+                top item snapshots, report snapshots
+        ^
+        |
+requests read only this layer
+```
+
+The table of plays has one row per play: the user, the track id, the time and
+the source, which is sync or import. A unique key on user, track and time
+rejects exact duplicates. Track details live in their own table with one row per
+track, so a play row stays small.
+
+Every batch of new plays gets a batch id and writes one event to an outbox table
+in the same transaction. A dispatcher claims 50 events at a time and hands them
+to workers. A ledger table records which batches a user's rollups already
+include, so an event delivered twice changes nothing.
+
+The workers keep three rollups. The first has a row per user and day with the
+play count, the playtime and the number of tracks played for the first time. The
+second has a row per user, day and item, where an item is a track, album, artist
+or genre. It is the largest derived table, 37 GB in October, and its rows expire
+after 400 days on Plus and 35 days on the free plan. The third has a row per
+user and item with lifetime counts and the first and last play.
+
+Requests read the last layer. The user summary has one row per user with totals
+and streaks, and the all-time leaderboard is an index scan over it. Leaderboards
+for shorter ranges come from a table rebuilt every 6 hours. A top items page
+reads one row, a JSON document keyed by user, range and measurement, with at
+most 50 items on the free plan and 250 on Plus. Reports are stored per closed
+week, month or year. A custom date range is generated on request, stored as a
+one-off snapshot and deleted after 30 days.
+
+Four connection pools keep the traffic apart: one for sign-in, sessions and
+settings, one for background workers, one for the Spotify sync and a default
+one for everything else.
+
+Two parts of this are not finished. On November 24 the outbox was 18 hours
+behind, because the worker pool had one connection and the dispatcher waited
+behind every projection transaction. The pool has six now. And one refresh
+statement still counts distinct tracks, albums, artists and genres over a user's
+whole history. Since October 2 it has run 2.15 million times at 795 ms on
+average and written 13 TB of temporary files. It is the first design's mistake
+in the one place that still has it, and it is next on the list.
