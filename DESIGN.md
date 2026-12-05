@@ -92,7 +92,6 @@ spacing:
   gutter: '28px'
   page: '48rem'
   section: '40px'
-  section-work: '38px'
   section-home: '44px'
 components:
   button-primary:
@@ -156,7 +155,7 @@ This is a refinement-stage system. Igor approved the look in mockups on 2026-11-
 
 - Near-black background, warm off-white text, one cinnabar accent.
 - Martian Mono, condensed and extra bold, for headings; Martian Mono at 80% width for numbers and dates; Archivo for everything people read.
-- Square corners everywhere except the 2px contribution cells.
+- Square corners everywhere except the 2px contribution cells, which are square too on phones.
 - Thin rules instead of cards; a 2px off-white rule marks each section.
 - A hand-drawn cinnabar stroke under links and the current page.
 - One column, 48rem wide, with a 16px gutter on phones and 28px from 35rem up.
@@ -226,7 +225,7 @@ Eight steps from dark ember (#3a1a10) through cinnabar (#ff5a2e) to white (#ffff
 
 One centred column, 48rem at most, with 16px side gutters on phones and 28px from the `xs` breakpoint (35rem) up.
 
-Sections come in two forms. On the home page and the blog list, the heading sits above a 2px Ink rule, with a link on the right (github.com/Mnigos, All posts), and sections are 44px apart. On `/work`, `/rigtch` and `/uses`, a 2px Ink rule sits above the heading: 38px between sections on `/work`, 40px on `/rigtch` and `/uses`. Rows inside both are divided by 1px Line rules with about 13px of vertical padding.
+Sections come in two forms. On the home page and the blog list, the heading sits above a 2px Ink rule, with a link on the right (github.com/Mnigos, All posts), and sections are 44px apart. On `/work`, `/rigtch` and `/uses`, a 2px Ink rule sits above the heading: 40px between sections. Rows inside both are divided by 1px Line rules with about 13px of vertical padding.
 
 Grids and how they change on phones (below 35rem):
 
@@ -248,7 +247,7 @@ Flat. No element has a shadow. Depth comes from the background steps (Near-black
 
 ## Shapes
 
-Square corners everywhere: buttons, profile links, fact rows, the tooltip, screenshots, code blocks. The only rounded shape is the contribution cell at 2px, small enough to read as a square while separating neighbours. Two drawn shapes carry the identity: the hexagon mark, an M cut into a hexagon, and the hand-drawn stroke, a slightly wobbling cinnabar line about 3px thick from `link-stroke.svg`.
+Square corners everywhere: buttons, profile links, fact rows, the tooltip, screenshots, code blocks. The only rounded shape is the contribution cell at 2px, small enough to read as a square while separating neighbours; below 35rem it drops to 0, because at about 4.8px the radius turns a day into a dot. Two drawn shapes carry the identity: the hexagon mark, an M cut into a hexagon, and the hand-drawn stroke, a slightly wobbling cinnabar line about 3px thick from `link-stroke.svg`.
 
 ## Components
 
@@ -269,7 +268,7 @@ Solid, square and rare.
 ### Fact row
 
 - **Home:** one bordered row; the first cell is the rigtch.fm product in Cinnabar, 1.15 times as wide as the three fact cells. Two columns on phones.
-- **`/work` and `/rigtch`:** equal cells in one row from 35rem up. On phones, an even number of facts makes two columns and an odd number one column (`/work` has three, `/rigtch` four).
+- **`/work` and `/rigtch`:** equal cells in one row from 35rem up. On phones they make two columns, and with an odd number the last fact spans both (`/work` has three, `/rigtch` four).
 
 ### Navigation
 
@@ -296,10 +295,10 @@ The signature component.
 ### Do:
 
 - **Do** use only the tokens in `src/styles/global.css`; when a value is missing, add a token named by its role.
-- **Do** keep every corner square, except the 2px contribution cell.
+- **Do** keep every corner square, except the 2px contribution cell from 35rem up.
 - **Do** separate rows with 1px Line rules and mark sections with a 2px Ink rule.
 - **Do** set every number and date in Martian Mono with tabular figures.
-- **Do** mark links with the hand-drawn cinnabar stroke and give them a visible 2px cinnabar focus outline.
+- **Do** mark links with the hand-drawn cinnabar stroke. Every link, button and disclosure gets the square 2px cinnabar focus outline with 2px offset from the base layer of `global.css`; contribution days keep theirs at 1px offset.
 - **Do** keep text at Faint (#7f7a70) or lighter on #0a0a0b.
 - **Do** keep each contribution day its own element with its count and date, so the tooltip and the day detail keep working.
 
