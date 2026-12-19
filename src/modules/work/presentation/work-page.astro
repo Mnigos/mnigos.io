@@ -29,7 +29,7 @@ const today = new Date().toISOString().slice(0, 10)
     heading={product.name}
     url={product.url}
     aside={`${formatMonth(product.history[0].month.value)} to now`}
-    subheading={product.tagline}
+    subheadings={[product.tagline]}
   >
     <WeeklyStrip
       years={loadRigtchFmCommitYears()}

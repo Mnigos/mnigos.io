@@ -8,18 +8,18 @@ import {
 const STORES_EVERY_PLAY_POST = 'why-rigtch-fm-stores-every-play'
 const STORES_EVERY_PLAY_SOURCE = `Igor's post src/content/blog/${STORES_EVERY_PLAY_POST}.mdx`
 
-const LISTENERS = numberFactSchema.parse({
-	value: 73_000,
+export const LISTENERS = numberFactSchema.parse({
+	value: 88_000,
 	label: 'listeners',
-	source: 'rigtch.fm production database',
-	checkedOn: '2026-11-25',
+	source: 'rigtch.fm admin overview: 88,623 users',
+	checkedOn: '2026-12-19',
 })
 
 export const PLAYS_STORED = numberFactSchema.parse({
-	value: 362_000_000,
+	value: 440_000_000,
 	label: 'plays stored',
-	source: 'rigtch.fm production database',
-	checkedOn: '2026-11-25',
+	source: 'rigtch.fm admin overview: 440,257,600 history tracks',
+	checkedOn: '2026-12-19',
 })
 
 const WEEKLY_VISITORS = numberFactSchema.parse({

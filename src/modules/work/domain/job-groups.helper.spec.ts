@@ -73,6 +73,7 @@ describe('getJobGroupRows', () => {
 			{
 				term: 'Product',
 				items: [
+					"Coordinate the dev team's work: priorities, task assignment and PR review flow",
 					'Account web app, landing page and the web UI of the Unreal Engine plugin',
 					'Took over a full rewrite of the web app and shipped it to production',
 					'Took ownership of Stripe billing and made it reliable',

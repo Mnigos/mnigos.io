@@ -31,7 +31,7 @@ describe('PROFILE', () => {
 		})
 	})
 
-	test('keeps the approved Ludus AI role, period, description and group counts', () => {
+	test('keeps the approved Ludus AI roles, period, description and group counts', () => {
 		const job = PROFILE.jobs.find(candidate => candidate.company === 'Ludus AI')
 
 		assert(job !== undefined)
@@ -43,12 +43,15 @@ describe('PROFILE', () => {
 			})),
 		}).toStrictEqual({
 			company: 'Ludus AI',
-			role: 'Fullstack Developer',
+			roles: [
+				{ title: 'Lead Product Engineer', start: '2026-12' },
+				{ title: 'Fullstack Developer', start: '2025-06' },
+			],
 			period: { start: '2025-06' },
 			description:
 				'Ludus AI is an AI assistant for Unreal Engine, used by 30,000+ developers. I own its web platform and a large part of its infrastructure and security.',
 			groups: [
-				{ title: 'Product', itemCount: 8 },
+				{ title: 'Product', itemCount: 9 },
 				{ title: 'Security and compliance', itemCount: 4 },
 				{ title: 'Infrastructure', itemCount: 4 },
 				{ title: 'Code quality', itemCount: 2 },
@@ -116,7 +119,7 @@ describe('PROFILE', () => {
 	test.each([
 		'sign-up with email confirmation',
 		'Next.js and tRPC until 02.2026',
-		'73,000 listeners and 362M plays stored',
+		'88,000 listeners and 440M plays stored',
 		'paid plan since 2026-03',
 		'checked on 2026-11-25',
 		'rigtch.fm mobile app',
@@ -142,9 +145,13 @@ describe('PROFILE', () => {
 		]
 
 		expect(facts).toHaveLength(7)
+		expect(facts.map(fact => fact.checkedOn)).toStrictEqual([
+			'2026-12-19',
+			'2026-12-19',
+			...Array.from({ length: 5 }, () => '2026-11-25'),
+		])
 		for (const fact of facts) {
 			expect(fact.source.trim().length).toBeGreaterThan(0)
-			expect(fact.checkedOn).toBe('2026-11-25')
 		}
 	})
 
@@ -158,8 +165,8 @@ describe('PROFILE', () => {
 		expect(
 			PROFILE.product.facts.map(({ value, label }) => ({ value, label }))
 		).toStrictEqual([
-			{ value: 73_000, label: 'listeners' },
-			{ value: 362_000_000, label: 'plays stored' },
+			{ value: 88_000, label: 'listeners' },
+			{ value: 440_000_000, label: 'plays stored' },
 			{ value: '2026-03', label: 'paid plan live' },
 		])
 	})
@@ -180,7 +187,7 @@ describe('PROFILE', () => {
 	})
 
 	test.each([
-		['PostgreSQL', 0, 'rigtch.fm with 362M plays'],
+		['PostgreSQL', 0, 'rigtch.fm with 440M plays'],
 		['BullMQ', 1, '17 queues'],
 		['oxlint', 0, 'rigtch.fm with 13 rules of my own'],
 		['Next.js', 1, 'rigtch.fm until 02.2026'],

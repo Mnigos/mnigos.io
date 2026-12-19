@@ -1,5 +1,6 @@
 import { splitYearIntoSegments } from '../../contributions/domain/contribution-weeks.helper'
 import type { YearSegment } from '../../contributions/domain/contribution.types'
+import { getRoleAt } from '../../profile/domain/job-roles.helper'
 import type { Job, Month } from '../../profile/domain/profile.schemas'
 
 const MIN_WEEKS_FOR_ROLE = 20
@@ -43,22 +44,35 @@ function findJobAt(date: string, jobs: readonly Job[]) {
 	)
 }
 
-/** Splits `year` where a job starts or the month after one ends, and labels each part with the job held at its start. */
+function getLastMonth(year: number, nextStart: string | undefined) {
+	if (!nextStart) return `${year}-12`
+
+	const date = new Date(nextStart)
+
+	date.setUTCMonth(date.getUTCMonth() - 1)
+
+	return date.toISOString().slice(0, 7)
+}
+
+/** Splits `year` where a job starts or the month after one ends, and labels each part with the job held at its start and the role held at its end. */
 export function getJobSegments(
 	year: number,
 	jobs: readonly Job[]
 ): JobSegment[] {
-	return splitYearIntoSegments(year, getBoundaries(year, jobs)).map(segment => {
+	const segments = splitYearIntoSegments(year, getBoundaries(year, jobs))
+
+	return segments.map((segment, index) => {
 		const job = findJobAt(segment.start, jobs)
 
 		if (!job) return segment
 
-		const { company, role } = job
+		const { company } = job
+		const role = getRoleAt(job, getLastMonth(year, segments[index + 1]?.start))
 
 		return {
 			...segment,
 			label:
-				segment.toWeek - segment.fromWeek < MIN_WEEKS_FOR_ROLE
+				segment.toWeek - segment.fromWeek < MIN_WEEKS_FOR_ROLE || !role
 					? { company }
 					: { company, role },
 		}

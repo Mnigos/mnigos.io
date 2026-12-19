@@ -52,20 +52,42 @@ export const productSchema = z.object({
 })
 export type Product = z.infer<typeof productSchema>
 
-/** `period.end` is absent while the job is current. */
-export const jobSchema = z.object({
-	company: textSchema,
-	url: z.url().optional(),
-	role: textSchema,
-	period: z
-		.object({ start: monthSchema, end: monthSchema.optional() })
-		.refine(
-			({ start, end }) => end === undefined || start <= end,
-			'A period cannot end before it starts'
-		),
-	description: textSchema,
-	groups: z.array(jobGroupSchema),
-})
+const jobRoleSchema = z.object({ title: textSchema, start: monthSchema })
+export type JobRole = z.infer<typeof jobRoleSchema>
+
+/** `period.end` is absent while the job is current. `roles` are newest first, and each earlier role ends in the month the next one starts. */
+export const jobSchema = z
+	.object({
+		company: textSchema,
+		url: z.url().optional(),
+		roles: z.array(jobRoleSchema).min(1),
+		period: z
+			.object({ start: monthSchema, end: monthSchema.optional() })
+			.refine(
+				({ start, end }) => end === undefined || start <= end,
+				'A period cannot end before it starts'
+			),
+		description: textSchema,
+		groups: z.array(jobGroupSchema),
+	})
+	.refine(({ roles, period }) => roles.at(-1)?.start === period.start, {
+		message: 'The first role starts with the job',
+		path: ['roles'],
+	})
+	.refine(
+		({ roles }) =>
+			roles.every((role, index) => {
+				const newer = roles[index - 1]
+
+				return newer === undefined || role.start < newer.start
+			}),
+		{ message: 'Roles are newest first', path: ['roles'] }
+	)
+	.refine(
+		({ roles, period: { end } }) =>
+			end === undefined || roles.every(({ start }) => start <= end),
+		{ message: 'A role cannot start after the job ends', path: ['roles'] }
+	)
 export type Job = z.infer<typeof jobSchema>
 
 export const openSourceProjectSchema = z.object({

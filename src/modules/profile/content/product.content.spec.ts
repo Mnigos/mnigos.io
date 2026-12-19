@@ -27,8 +27,8 @@ describe('PRODUCT', () => {
 		expect(
 			PROFILE.product.pageFacts.map(({ value, label }) => ({ value, label }))
 		).toStrictEqual([
-			{ value: 73_000, label: 'listeners' },
-			{ value: 362_000_000, label: 'plays stored' },
+			{ value: 88_000, label: 'listeners' },
+			{ value: 440_000_000, label: 'plays stored' },
 			{ value: 11_400, label: 'weekly visitors' },
 			{ value: 81_000, label: 'quarterly search clicks' },
 		])

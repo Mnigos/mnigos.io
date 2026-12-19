@@ -269,11 +269,11 @@ describe('profileSchema', () => {
 			path: ['work', 'weeklyStripLegend'],
 		},
 		{
-			name: 'job role',
+			name: 'job role title',
 			mutate: profile => {
-				profile.jobs[0].role = ''
+				profile.jobs[0].roles[0].title = ''
 			},
-			path: ['jobs', 0, 'role'],
+			path: ['jobs', 0, 'roles', 0, 'title'],
 		},
 		{
 			name: 'job item text',

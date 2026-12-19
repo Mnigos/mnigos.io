@@ -29,7 +29,7 @@ const oldWebStackUntil = formatMonth(OLD_WEB_STACK_UNTIL.value)
 
 export const PROFILE = profileSchema.parse({
 	name: 'Igor Makowski',
-	intro: 'Building rigtch.fm solo. Full‑stack developer at Ludus AI.',
+	intro: 'Building rigtch.fm solo. Lead Product Engineer at Ludus AI.',
 	links: [
 		{ label: 'GitHub', url: 'https://github.com/Mnigos' },
 		{ label: 'X', url: 'https://x.com/mnigos0' },
@@ -43,7 +43,10 @@ export const PROFILE = profileSchema.parse({
 	jobs: [
 		{
 			company: 'Ludus AI',
-			role: 'Fullstack Developer',
+			roles: [
+				{ title: 'Lead Product Engineer', start: '2026-12' },
+				{ title: 'Fullstack Developer', start: '2025-06' },
+			],
 			period: { start: '2025-06' },
 			description:
 				'Ludus AI is an AI assistant for Unreal Engine, used by 30,000+ developers. I own its web platform and a large part of its infrastructure and security.',
@@ -51,6 +54,7 @@ export const PROFILE = profileSchema.parse({
 				{
 					title: 'Product',
 					items: [
+						"Coordinate the dev team's work: priorities, task assignment and PR review flow",
 						'Account web app, landing page and the web UI of the Unreal Engine plugin',
 						'Took over a full rewrite of the web app and shipped it to production',
 						'Took ownership of Stripe billing and made it reliable',
@@ -90,7 +94,7 @@ export const PROFILE = profileSchema.parse({
 		},
 		{
 			company: 'Blazity',
-			role: 'Frontend Developer',
+			roles: [{ title: 'Frontend Developer', start: '2024-10' }],
 			period: { start: '2024-10', end: '2025-05' },
 			description: 'Software agency. I worked on client projects in Next.js.',
 			groups: [
@@ -114,7 +118,7 @@ export const PROFILE = profileSchema.parse({
 		},
 		{
 			company: 'Tenset',
-			role: 'Software Engineer',
+			roles: [{ title: 'Software Engineer', start: '2021-08' }],
 			period: { start: '2021-08', end: '2024-03' },
 			description:
 				'Crypto startup running token launches, including Kanga Exchange, Metahero, Everdome and Fame MMA. I built the web apps for its products across front end and back end.',
