@@ -262,7 +262,7 @@ Solid, square and rare.
 
 ### Profile links
 
-- **Style:** a 1px Line strong border, Ink text at the label size and weight 500, 5px by 11px, square. GitHub, X, LinkedIn and RSS, next to the home intro and in the footer.
+- **Style:** a 1px Line strong border, Ink text at the label size and weight 500, 5px by 11px, square. GitHub, X, LinkedIn and RSS, in the footer.
 - **Hover:** border and text turn Cinnabar.
 
 ### Fact row

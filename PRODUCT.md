@@ -36,7 +36,7 @@ The site shows evidence instead of describing it: a contribution grid built from
 - The structured facts in `src/modules/profile/content/` (rigtch.fm and open source numbers) each carry a source and the date they were checked, and change only when Igor checks them again. Numbers inside approved sentences, such as the Ludus AI user count, are part of that copy. The contribution data refreshes on its own.
 - English only. Contact is through the GitHub, X and LinkedIn links; RSS is there to subscribe. There is no contact form.
 - Dark theme only, with no theme switch. No analytics and no cookies.
-- The published post `src/content/blog/why-rigtch-fm-stores-every-play.mdx` is Igor's own writing. Its text is not edited by anyone else; its layout and typography may change.
+- The published posts `src/content/blog/why-rigtch-fm-stores-every-play.mdx` and `src/content/blog/precomputing-stats-made-the-database-huge.mdx` are Igor's own writing. Their text is not edited by anyone else; their layout and typography may change.
 
 ## Brand Commitments
 
@@ -50,7 +50,7 @@ The site shows evidence instead of describing it: a contribution grid built from
 - rigtch.fm facts: listeners, plays stored, the month every play started being saved and the month the paid plan went live, each with a source.
 - Open source facts: merged pull request counts and npm downloads, each with a source link.
 - Four rigtch.fm screenshots in `src/modules/rigtch/content/screenshots/`.
-- One published post.
+- Two published posts, both about how rigtch.fm stores and computes its data.
 - No testimonials, client logos, photos of Igor or downloadable CV exist, and none should be invented.
 
 ## Product Principles
