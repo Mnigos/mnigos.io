@@ -22,7 +22,7 @@ It succeeds when a recruiter leaves knowing what he can be hired for, a develope
 
 ## Positioning
 
-The site shows evidence instead of describing it: a contribution grid built from real data, structured numbers with a recorded source and check date, a product with 73,000 listeners that he builds and runs alone, and posts about how it works. It has no skill bars and no testimonials.
+The site shows evidence instead of describing it: a contribution grid built from real data, structured numbers with a recorded source and check date, a product with 88,000 listeners that he builds and runs alone, and posts about how it works. It has no skill bars and no testimonials.
 
 ## Operating Context
 

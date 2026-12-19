@@ -7,7 +7,7 @@ import { getJobSegments } from './job-segments.helper'
 function makeJob(period: Job['period'], company = 'Example'): Job {
 	return {
 		company,
-		role: 'Engineer',
+		roles: [{ title: 'Engineer', start: period.start }],
 		period,
 		description: 'Fixture job',
 		groups: [],
@@ -121,6 +121,25 @@ describe('getJobSegments', () => {
 		}
 	)
 
+	it('labels a year with a promotion by the role held at its end', () => {
+		const job: Job = {
+			...makeJob({ start: '2025-06' }),
+			roles: [
+				{ title: 'Lead', start: '2026-12' },
+				{ title: 'Engineer', start: '2025-06' },
+			],
+		}
+
+		expect(getJobSegments(2026, [job])[0]?.label).toStrictEqual({
+			company: 'Example',
+			role: 'Lead',
+		})
+		expect(getJobSegments(2025, [job])[1]?.label).toStrictEqual({
+			company: 'Example',
+			role: 'Engineer',
+		})
+	})
+
 	it('drops the role when a job segment spans exactly 19 columns', () => {
 		const jobs: Job[] = [makeJob({ start: '2023-09' })]
 
@@ -227,7 +246,7 @@ describe('getJobSegments', () => {
 					start: '2026-01-01',
 					fromWeek: 0,
 					toWeek: 53,
-					label: { company: 'Ludus AI', role: 'Fullstack Developer' },
+					label: { company: 'Ludus AI', role: 'Lead Product Engineer' },
 				},
 			],
 		},

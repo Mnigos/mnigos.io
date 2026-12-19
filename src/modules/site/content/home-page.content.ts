@@ -1,8 +1,10 @@
+import { LISTENERS } from '../../profile/content/product.content'
 import { PROFILE } from '../../profile/content/profile.content'
+import { formatFactValue } from '../../profile/domain/profile-format.helper'
 
 export const HOME_PAGE = {
 	title: `${PROFILE.name} · mnigos`,
-	description: 'Software engineer building for the web. Portfolio and blog.',
+	description: `Lead Product Engineer at Ludus AI. I build and run rigtch.fm alone, Spotify stats for ${formatFactValue(LISTENERS.value)} listeners.`,
 	contributions: {
 		label:
 			'GitHub and GitLab contributions by year, with the job I held at the time',
