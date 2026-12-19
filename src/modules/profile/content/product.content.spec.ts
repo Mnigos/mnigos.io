@@ -1,4 +1,3 @@
-import { assert, describe, expect, test } from 'vitest'
 import { OLD_WEB_STACK_UNTIL, PRODUCT } from './product.content'
 import { PROFILE } from './profile.content'
 

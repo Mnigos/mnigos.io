@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { PROFILE } from '../content/profile.content'
 import {
 	formatRange,
@@ -27,14 +26,14 @@ const PROMOTED = makeJob(
 )
 
 describe('getRolePeriods', () => {
-	it('ends an earlier role in the month the next one starts', () => {
+	test('ends an earlier role in the month the next one starts', () => {
 		expect(getRolePeriods(PROMOTED)).toStrictEqual([
 			{ title: 'Lead', start: '2026-12' },
 			{ title: 'Engineer', start: '2025-06', end: '2026-12' },
 		])
 	})
 
-	it('ends the newest role with the job', () => {
+	test('ends the newest role with the job', () => {
 		const job = makeJob([{ title: 'Engineer', start: '2021-08' }], {
 			start: '2021-08',
 			end: '2024-03',
@@ -47,7 +46,7 @@ describe('getRolePeriods', () => {
 })
 
 describe('getRoleAt', () => {
-	it.each([
+	test.each([
 		{ month: '2025-06', title: 'Engineer' },
 		{ month: '2026-11', title: 'Engineer' },
 		{ month: '2026-12', title: 'Lead' },
@@ -59,7 +58,7 @@ describe('getRoleAt', () => {
 })
 
 describe('formatRange', () => {
-	it.each([
+	test.each([
 		{ start: '2025-06', end: '2026-12', expected: '06.2025 to 12.2026' },
 		{ start: '2026-12', end: undefined, expected: '12.2026 to now' },
 	])('formats $start to $end', ({ start, end, expected }) => {
@@ -68,14 +67,14 @@ describe('formatRange', () => {
 })
 
 describe('getRoleLines', () => {
-	it('dates each role when the job has several', () => {
+	test('dates each role when the job has several', () => {
 		expect(getRoleLines(PROMOTED)).toStrictEqual([
 			'Lead · 12.2026 to now',
 			'Engineer · 06.2025 to 12.2026',
 		])
 	})
 
-	it('pins the approved PROFILE role lines', () => {
+	test('pins the approved PROFILE role lines', () => {
 		expect(PROFILE.jobs.map(getRoleLines)).toStrictEqual([
 			[
 				'Lead Product Engineer · 12.2026 to now',

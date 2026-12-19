@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { codeToHtml, codeToTokens, type ThemedToken } from 'shiki'
-import { describe, expect, it } from 'vitest'
 import { codeTheme, constructorTypes } from './code-theme.config'
 
 type CodeRole =
@@ -108,7 +107,7 @@ function luminance(hex: string): number {
 }
 
 describe('codeTheme', () => {
-	it('uses only declared code colour variables', () => {
+	test('uses only declared code colour variables', () => {
 		if (typeof codeTheme !== 'object' || codeTheme === null) {
 			throw new TypeError('Expected a custom theme object')
 		}
@@ -128,12 +127,12 @@ describe('codeTheme', () => {
 		}
 	})
 
-	it('preserves the soft accent colour for strings', () => {
+	test('preserves the soft accent colour for strings', () => {
 		expect(resolveColour('--color-accent-soft')).toBe('#ffc2a3')
 		expect(resolveColour('--color-code-string')).toBe('#ffc2a3')
 	})
 
-	it('uses the code background and variable foreground', async () => {
+	test('uses the code background and variable foreground', async () => {
 		const result = await highlighted
 
 		expect(result.bg).toBe('var(--color-code)')
@@ -141,7 +140,7 @@ describe('codeTheme', () => {
 		expect(resolveColour('--color-code')).toBe('#111110')
 	})
 
-	it.each(roleScopes)('resolves scope %s to %s', (scope, role) => {
+	test.each(roleScopes)('resolves scope %s to %s', (scope, role) => {
 		if (typeof codeTheme !== 'object' || codeTheme === null) {
 			throw new TypeError('Expected a custom theme object')
 		}
@@ -167,7 +166,7 @@ describe('codeTheme', () => {
 		}
 	})
 
-	it.each<[string, CodeRole]>([
+	test.each<[string, CodeRole]>([
 		['// A comment', 'comment'],
 		['export', 'keyword'],
 		['interface', 'keyword'],
@@ -210,7 +209,7 @@ describe('codeTheme', () => {
 		}
 	})
 
-	it('colours the closing interpolation brace as a keyword', async () => {
+	test('colours the closing interpolation brace as a keyword', async () => {
 		await rendered
 		const tokens = renderedTokens
 		const line = tokens.find(tokensInLine =>
@@ -225,7 +224,7 @@ describe('codeTheme', () => {
 		])
 	})
 
-	it('keeps every code role at WCAG AA contrast against the code background', () => {
+	test('keeps every code role at WCAG AA contrast against the code background', () => {
 		const roles = [...variables.keys()].filter(variable =>
 			variable.startsWith('--color-code-')
 		)
@@ -244,7 +243,7 @@ describe('codeTheme', () => {
 })
 
 describe('contribution level colours', () => {
-	it.each([
+	test.each([
 		[1, '#3a1a10'],
 		[2, '#6e2a14'],
 		[3, '#b23f1a'],

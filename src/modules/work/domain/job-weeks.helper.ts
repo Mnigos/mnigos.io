@@ -8,6 +8,7 @@ export const WEEKLY_THRESHOLDS: ContributionLevelThresholds = [
 	1, 16, 46, 101, 171, 251, 401, 601,
 ]
 
+/** The dates a job covers, from the first day of its start month to the last day of its end month or today. */
 export function getJobPeriodRange(
 	{ start, end }: Job['period'],
 	today: string

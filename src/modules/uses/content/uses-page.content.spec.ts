@@ -1,4 +1,3 @@
-import { assert, describe, expect, it } from 'vitest'
 import { PROFILE } from '../../profile/content/profile.content'
 import { usesPageSchema } from '../domain/uses.schemas'
 import { USES_PAGE } from './uses-page.content'
@@ -12,7 +11,7 @@ const TOOL_ENTRIES = [
 const TOOLS = TOOL_ENTRIES.flatMap(entry => entry.tools)
 
 describe('USES_PAGE', () => {
-	it('keeps exactly the accepted gaps between defaults and the Work stack', () => {
+	test('keeps exactly the accepted gaps between defaults and the Work stack', () => {
 		const stackNames = new Set(
 			PROFILE.stack.flatMap(group =>
 				group.entries.flatMap(entry =>
@@ -30,7 +29,7 @@ describe('USES_PAGE', () => {
 		expect(missingNames).toStrictEqual(ACCEPTED_STACK_GAPS)
 	})
 
-	it('attaches Data hosts only to PostgreSQL', () => {
+	test('attaches Data hosts only to PostgreSQL', () => {
 		expect(
 			USES_PAGE.defaults.rows.find(row => row.label === 'Data')
 		).toStrictEqual({
@@ -44,7 +43,7 @@ describe('USES_PAGE', () => {
 		})
 	})
 
-	it('keeps Neon directly after PostgreSQL in the Data stack group', () => {
+	test('keeps Neon directly after PostgreSQL in the Data stack group', () => {
 		const data = PROFILE.stack.find(group => group.title === 'Data')
 
 		assert(data !== undefined)
@@ -59,7 +58,7 @@ describe('USES_PAGE', () => {
 		})
 	})
 
-	it('excludes unwanted tools and keeps hardware unlinked without a Storage row', () => {
+	test('excludes unwanted tools and keeps hardware unlinked without a Storage row', () => {
 		expect(JSON.stringify(USES_PAGE)).not.toMatch(
 			/AmpliTube|Cursor|Todoist|Notion/u
 		)
@@ -94,7 +93,7 @@ describe('USES_PAGE', () => {
 		).toBe('For running coding agents on the go.')
 	})
 
-	it('uses https tool URLs and the approved Soonlane, Work and rigtch links', () => {
+	test('uses https tool URLs and the approved Soonlane, Work and rigtch links', () => {
 		for (const tool of TOOLS) {
 			if (tool.url !== undefined) expect(tool.url).toMatch(/^https:\/\//u)
 		}
@@ -113,7 +112,7 @@ describe('USES_PAGE', () => {
 		).toStrictEqual({ label: 'rigtch.fm', url: '/rigtch' })
 	})
 
-	it('accepts one link label occurrence and rejects missing or repeated labels', () => {
+	test('accepts one link label occurrence and rejects missing or repeated labels', () => {
 		for (const [text, success] of [
 			['See Work for details.', true],
 			['See the details.', false],
@@ -133,7 +132,7 @@ describe('USES_PAGE', () => {
 		}
 	})
 
-	it('excludes forbidden punctuation from every page string', () => {
+	test('excludes forbidden punctuation from every page string', () => {
 		expect(JSON.stringify(USES_PAGE)).not.toMatch(/[\u2013\u2014]/u)
 	})
 })

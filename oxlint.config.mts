@@ -29,10 +29,58 @@ const CONVENTION_RULES = {
 	'max-lines': ['error', { max: 400 }],
 	'mnigos/declaration-group-spacing': 'error',
 	'mnigos/declaration-jsdoc': 'error',
+	'mnigos/inferred-type-placement': 'error',
 	'mnigos/no-inline-param-type': 'error',
 	'mnigos/no-let': 'error',
+	'mnigos/no-self-keyed-satisfies': 'error',
 	'mnigos/type-param-prefix': 'error',
+	'typescript/no-non-null-assertion': 'error',
 } satisfies OxlintOverride['rules']
+
+const SPEC_RULES = {
+	'max-lines': 'off',
+	'mnigos/spec-beside-source': 'error',
+	'mnigos/test-hook-spacing': 'error',
+	'vitest/consistent-test-it': [
+		'error',
+		{ fn: 'test', withinDescribe: 'test' },
+	],
+	'vitest/no-restricted-vi-methods': [
+		'error',
+		{
+			hoisted:
+				'Define module mocks inline in vi.mock instead of using vi.hoisted (AGENTS.md testing).',
+		},
+	],
+	'vitest/no-restricted-matchers': [
+		'error',
+		{
+			resolves:
+				'Use expect(await promise) instead of .resolves; keep .rejects for errors (AGENTS.md testing).',
+		},
+	],
+	'no-restricted-imports': [
+		'error',
+		{
+			paths: [
+				{
+					name: 'vitest',
+					allowTypeImports: true,
+					message:
+						'Vitest globals are enabled; do not import test, describe, vi or expect (AGENTS.md testing).',
+				},
+			],
+		},
+	],
+} satisfies OxlintOverride['rules']
+
+const SPEC_FILES = ['**/*.spec.ts']
+const HELPER_FILES = [
+	'**/*.helper.ts',
+	'**/*.helper.mts',
+	'**/*.util.ts',
+	'**/*.util.mts',
+]
 
 const PRESETS = [core, astro]
 
@@ -45,6 +93,12 @@ const SPEC_PLUGINS = [
 
 export default defineConfig({
 	extends: PRESETS,
+	// Third-party skill restored by `bun run skills:install`, also reached through the two skill symlinks.
+	ignorePatterns: [
+		'.agents/skills/impeccable/**',
+		'.claude/skills/impeccable/**',
+		'.codex/skills/impeccable/**',
+	],
 	jsPlugins: ['./tooling/oxlint-plugin/mnigos.plugin.mts'],
 	options: { typeAware: true },
 	env: { browser: true, node: true, es2024: true },
@@ -111,14 +165,25 @@ export default defineConfig({
 			},
 		},
 		{
+			files: ['src/**'],
+			excludeFiles: SPEC_FILES,
+			rules: { 'mnigos/layer-direction': 'error' },
+		},
+		{
+			files: HELPER_FILES,
+			excludeFiles: SPEC_FILES,
+			rules: { 'mnigos/helper-jsdoc': 'error' },
+		},
+		{
 			// Astro injects Astro into every component.
 			files: ['**/*.astro'],
 			globals: { Astro: 'readonly' },
 		},
 		{
-			files: ['**/*.spec.ts'],
+			files: SPEC_FILES,
 			env: { vitest: true },
 			plugins: SPEC_PLUGINS,
+			rules: SPEC_RULES,
 		},
 	] satisfies OxlintOverride[],
 })

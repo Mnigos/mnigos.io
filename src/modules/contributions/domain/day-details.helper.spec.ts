@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import type {
 	PublicRepository,
 	RepositoryContribution,
@@ -28,7 +27,7 @@ function day(commits = 1): RepositoryDay {
 }
 
 describe('groupRepositoryDays', () => {
-	it('uses calendar counts independently of list lengths and keeps every contribution kind', () => {
+	test('uses calendar counts independently of list lengths and keeps every contribution kind', () => {
 		const contributions: RepositoryContribution[] = [
 			{
 				repositoryId: repository.id,
@@ -100,7 +99,7 @@ describe('groupRepositoryDays', () => {
 })
 
 describe('getHistoryWindows', () => {
-	it('groups changed and recent days by repository while excluding forks', () => {
+	test('groups changed and recent days by repository while excluding forks', () => {
 		const stored: RepositoryDays = {
 			'2026-01-01': { R_PUBLIC: day(2) },
 			'2026-02-01': { R_PUBLIC: day(1) },
@@ -124,7 +123,7 @@ describe('getHistoryWindows', () => {
 		).toEqual([])
 	})
 
-	it('keeps windows within each year and revisits a removed count to clear its stored commits', () => {
+	test('keeps windows within each year and revisits a removed count to clear its stored commits', () => {
 		const stored = {
 			'2025-12-31': { R_PUBLIC: day() },
 			'2026-01-01': { R_PUBLIC: day() },
@@ -137,7 +136,7 @@ describe('getHistoryWindows', () => {
 })
 
 describe('mergeRepositoryDays', () => {
-	it('purges an absent repository from every year and drops empty dates', () => {
+	test('purges an absent repository from every year and drops empty dates', () => {
 		const stored = {
 			'2025-01-01': { R_REMOVED: day(), R_PUBLIC: day(2) },
 			'2026-01-01': { R_REMOVED: day() },
@@ -153,7 +152,7 @@ describe('mergeRepositoryDays', () => {
 		).toEqual(current)
 	})
 
-	it('replaces covered commit lists, keeps uncovered lists, and takes counts and PRs from the current run', () => {
+	test('replaces covered commit lists, keeps uncovered lists, and takes counts and PRs from the current run', () => {
 		const stored = {
 			'2026-01-01': { R_PUBLIC: day(7) },
 			'2026-01-02': { R_PUBLIC: day(2) },
@@ -229,7 +228,7 @@ describe('mergeRepositoryDays', () => {
 })
 
 describe('splitDayDetailYears', () => {
-	it('uses current names by node id, includes only the repositories for that year and creates an empty new year', () => {
+	test('uses current names by node id, includes only the repositories for that year and creates an empty new year', () => {
 		const days = {
 			'2025-12-31': { R_PUBLIC: day() },
 			'2026-01-01': { R_OTHER: day() },

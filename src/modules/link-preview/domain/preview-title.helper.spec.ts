@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest'
 import { fitPreviewTitle } from './preview-title.helper'
 
 describe('fitPreviewTitle', () => {
-	it.each(['Work', 'Blog', 'Igor Makowski'])(
+	test.each(['Work', 'Blog', 'Igor Makowski'])(
 		'%s uses the largest size',
 		title => {
 			expect(fitPreviewTitle(title)).toStrictEqual({
@@ -12,7 +11,7 @@ describe('fitPreviewTitle', () => {
 		}
 	)
 
-	it('shrinks a published post title to keep it visible', () => {
+	test('shrinks a published post title to keep it visible', () => {
 		expect(
 			fitPreviewTitle('Why rigtch.fm stores every play itself')
 		).toStrictEqual({
@@ -21,7 +20,7 @@ describe('fitPreviewTitle', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		[20, 96],
 		[40, 80],
 		[60, 64],
@@ -31,7 +30,7 @@ describe('fitPreviewTitle', () => {
 		expect(fitPreviewTitle('x'.repeat(length)).fontSize).toBe(expected)
 	})
 
-	it.each([
+	test.each([
 		[15, 120, 1],
 		[16, 96, 2],
 		[38, 96, 2],
@@ -51,7 +50,7 @@ describe('fitPreviewTitle', () => {
 		}
 	)
 
-	it.each(['word '.repeat(200), 'x'.repeat(10_000)])(
+	test.each(['word '.repeat(200), 'x'.repeat(10_000)])(
 		'clamps an overlong title to a finite number of lines (%#)',
 		title => {
 			expect(fitPreviewTitle(title)).toStrictEqual({
@@ -61,7 +60,7 @@ describe('fitPreviewTitle', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		'Why rigtch.fm stores every play itself '.repeat(10),
 		'x'.repeat(400),
 	])('never increases the size when appending characters (%#)', title => {
@@ -77,7 +76,7 @@ describe('fitPreviewTitle', () => {
 		}
 	})
 
-	it.each([' ', '  ', '\t', '\n', ' \r\n\t '])(
+	test.each([' ', '  ', '\t', '\n', ' \r\n\t '])(
 		'normalizes surrounding and inter-word whitespace %j',
 		separator => {
 			const words = ['Why', 'rigtch.fm', 'stores', 'every', 'play', 'itself']
@@ -88,7 +87,7 @@ describe('fitPreviewTitle', () => {
 		}
 	)
 
-	it.each(['', ' ', '\r\n\t'])('handles an empty title %j', title => {
+	test.each(['', ' ', '\r\n\t'])('handles an empty title %j', title => {
 		expect(fitPreviewTitle(title)).toStrictEqual({
 			fontSize: 120,
 			lineClamp: 1,

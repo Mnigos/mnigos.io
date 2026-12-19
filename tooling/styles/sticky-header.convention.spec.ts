@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
 
 const css = read('src/styles/global.css').replaceAll(/\/\*.*?\*\/|\s+/gsu, '')
 const layout = read('src/modules/site/presentation/layout.astro')
@@ -29,7 +28,7 @@ function endpoint(rule: string): string {
 }
 
 describe('sticky header contract', () => {
-	it('attaches the utilities to the shared header and home link', () => {
+	test('attaches the utilities to the shared header and home link', () => {
 		const tag = /<header\b[^>]*>/u.exec(layout)?.[0] ?? ''
 		expect(tag).toMatch(/class\s*=\s*['"][^'"]*\bsticky-header\b/u)
 		expect(tag).toMatch(/class\s*=\s*['"][^'"]*\bpy-header\b/u)
@@ -38,7 +37,7 @@ describe('sticky header contract', () => {
 		)
 	})
 
-	it('gates stickiness and scroll effects on screen and timeline support', () => {
+	test('gates stickiness and scroll effects on screen and timeline support', () => {
 		const sticky = block(header, '@media screen')
 		expect(sticky).toContain('position:sticky;')
 		expect(sticky).toMatch(/background(?:-color)?:var\(--color-bg\)/u)
@@ -50,7 +49,7 @@ describe('sticky header contract', () => {
 		expect(variant.match(/@slot;/gu)).toHaveLength(1)
 	})
 
-	it.each([header, brand])('gates shrink and avoids shorthand', utility => {
+	test.each([header, brand])('gates shrink and avoids shorthand', utility => {
 		const driven = block(utility, '@variant scroll-driven')
 		const motion = block(driven, '@variant motion-safe')
 		const outside =
@@ -63,7 +62,7 @@ describe('sticky header contract', () => {
 		expect(utility).not.toMatch(/\banimation:/u)
 	})
 
-	it('animates the hexagon and compensates padding with shared spacing', () => {
+	test('animates the hexagon and compensates padding with shared spacing', () => {
 		expect(endpoint(block(brand, '& svg'))).toMatch(/height:/u)
 		const margin = /margin-bottom:([^;]+);/u.exec(endpoint(header))?.[1] ?? ''
 		expect(margin).toMatch(/^calc\(/u)
@@ -71,7 +70,7 @@ describe('sticky header contract', () => {
 			expect(margin).toContain(`var(${token})`)
 	})
 
-	it('reveals the stroke over the full root scroll even with reduced motion', () => {
+	test('reveals the stroke over the full root scroll even with reduced motion', () => {
 		expect(progress).toContain('@applylink-stroke;')
 		expect(header + brand).not.toMatch(
 			/url\(|data:|<svg\b|image(?:-set)?\(|gradient\(/u
@@ -82,7 +81,7 @@ describe('sticky header contract', () => {
 		expect(endpoint(progress)).toMatch(/clip-path:inset\(0(?:000)?\);/u)
 	})
 
-	it('reserves greater root anchor clearance below xs', () => {
+	test('reserves greater root anchor clearance below xs', () => {
 		const html = block(block(css, '@layer base'), 'html')
 		const xs = block(html, '@variant xs')
 		const clearance = /scroll-padding-top:[^;]*?([\d.]+)/u

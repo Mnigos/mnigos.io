@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	fetchContributionYears,
 	loadContributionYears,
@@ -43,7 +42,7 @@ afterEach(() => {
 })
 
 describe('loadRecentWeekLevels', () => {
-	it('returns 26 empty levels when there is no contribution data', async () => {
+	test('returns 26 empty levels when there is no contribution data', async () => {
 		vi.mocked(loadSnapshotContributionYears).mockResolvedValue(makeSnapshot([]))
 
 		expect(await loadRecentWeekLevels('2026-11-25')).toStrictEqual(
@@ -52,7 +51,7 @@ describe('loadRecentWeekLevels', () => {
 		expect(loadSnapshotContributionYears).toHaveBeenCalledExactlyOnceWith()
 	})
 
-	it('reads only the snapshot when a GitHub token is set', async () => {
+	test('reads only the snapshot when a GitHub token is set', async () => {
 		vi.stubEnv('GH_CONTRIBUTIONS_TOKEN', 'test-token-123')
 		const fetchMock = vi
 			.fn<typeof fetch>()
@@ -78,7 +77,7 @@ describe('loadRecentWeekLevels', () => {
 		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
-	it('orders weeks oldest first and includes exactly 182 days through today', async () => {
+	test('orders weeks oldest first and includes exactly 182 days through today', async () => {
 		vi.mocked(loadSnapshotContributionYears).mockResolvedValue(
 			makeSnapshot([
 				['2026-05-27', 1000],
@@ -100,7 +99,7 @@ describe('loadRecentWeekLevels', () => {
 		])
 	})
 
-	it.each([
+	test.each([
 		{ today: '2026-01-03', first: '2025-07-06', lastStart: '2025-12-28' },
 		{ today: '2024-03-01', first: '2023-09-02', lastStart: '2024-02-24' },
 	])(
@@ -122,7 +121,7 @@ describe('loadRecentWeekLevels', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		[0, 0],
 		[1, 1],
 		[15, 1],

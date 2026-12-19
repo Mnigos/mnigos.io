@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import type { ContributionYear, GitLabEventDays } from './contribution.types'
 import {
 	addGitLabContributions,
@@ -6,7 +5,7 @@ import {
 } from './gitlab-contributions.helper'
 
 describe('getGitLabContributionCount', () => {
-	it.each([
+	test.each([
 		{ column: 'pushes', index: 0, expected: 7 },
 		{ column: 'commits', index: 1, expected: 0 },
 		{ column: 'merge requests opened', index: 2, expected: 7 },
@@ -24,13 +23,13 @@ describe('getGitLabContributionCount', () => {
 		expect(getGitLabContributionCount(events)).toBe(expected)
 	})
 
-	it('adds the eight included columns on a day with every event type', () => {
+	test('adds the eight included columns on a day with every event type', () => {
 		expect(
 			getGitLabContributionCount([2, 101, 3, 5, 7, 11, 13, 17, 103, 19])
 		).toBe(77)
 	})
 
-	it('returns zero for a day without events', () => {
+	test('returns zero for a day without events', () => {
 		expect(
 			getGitLabContributionCount(Array.from({ length: 10 }, () => 0))
 		).toBe(0)
@@ -38,7 +37,7 @@ describe('getGitLabContributionCount', () => {
 })
 
 describe('addGitLabContributions', () => {
-	it.each([
+	test.each([
 		{ year: 2024, length: 366 },
 		{ year: 2025, length: 365 },
 	])(
@@ -58,7 +57,7 @@ describe('addGitLabContributions', () => {
 		}
 	)
 
-	it('adds to the exact dates across year boundaries and leap day, preserving other days and years', () => {
+	test('adds to the exact dates across year boundaries and leap day, preserving other days and years', () => {
 		const years: ContributionYear[] = [
 			{ year: 2025, total: 1825, counts: Array.from({ length: 365 }, () => 5) },
 			{ year: 2024, total: 1098, counts: Array.from({ length: 366 }, () => 3) },
@@ -114,7 +113,7 @@ describe('addGitLabContributions', () => {
 		}
 	})
 
-	it('preserves the GitHub total when it differs from the sum of daily counts', () => {
+	test('preserves the GitHub total when it differs from the sum of daily counts', () => {
 		expect(
 			addGitLabContributions([{ year: 2024, total: 100, counts: [4] }], {
 				'2024-01-01': [7, 70, 0, 0, 0, 0, 0, 0, 700, 0],
@@ -122,7 +121,7 @@ describe('addGitLabContributions', () => {
 		).toEqual([{ year: 2024, total: 107, counts: [11], gitLabCounts: [7] }])
 	})
 
-	it('ignores days containing only commits and branch deletions', () => {
+	test('ignores days containing only commits and branch deletions', () => {
 		const years = [{ year: 2024, total: 100, counts: [4, 6] }]
 
 		expect(
@@ -133,7 +132,7 @@ describe('addGitLabContributions', () => {
 		).toEqual([{ ...years[0], gitLabCounts: [0, 0] }])
 	})
 
-	it('leaves every count and total unchanged when there are no GitLab days', () => {
+	test('leaves every count and total unchanged when there are no GitLab days', () => {
 		const years = [{ year: 2025, total: 10, counts: [4, 6] }]
 
 		expect(addGitLabContributions(years, {})).toEqual([
@@ -141,7 +140,7 @@ describe('addGitLabContributions', () => {
 		])
 	})
 
-	it('returns no years when there are no GitHub years', () => {
+	test('returns no years when there are no GitHub years', () => {
 		expect(addGitLabContributions([], {})).toEqual([])
 	})
 })

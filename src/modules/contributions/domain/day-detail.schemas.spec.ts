@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { type DayDetailYear, dayDetailYearSchema } from './day-detail.schemas'
 
 const day = {
@@ -11,7 +10,7 @@ const day = {
 } satisfies DayDetailYear['days'][string][string]
 
 describe('dayDetailYearSchema', () => {
-	it('accepts empty years and compact public detail with linked and unlinked commits', () => {
+	test('accepts empty years and compact public detail with linked and unlinked commits', () => {
 		const detail = {
 			repositories: { R_FIXTURE: 'fixture/project' },
 			days: { '2024-02-29': { R_FIXTURE: day } },
@@ -23,7 +22,7 @@ describe('dayDetailYearSchema', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		{ ...day, counts: [-1, 0, 0, 0, 0] },
 		{ ...day, counts: [1.5, 0, 0, 0, 0] },
 		{ ...day, counts: [1, 0, 0, 0] },
@@ -40,7 +39,7 @@ describe('dayDetailYearSchema', () => {
 		).toBe(false)
 	})
 
-	it.each(['2026-02-29', 'not-a-date'])('rejects invalid date %s', date => {
+	test.each(['2026-02-29', 'not-a-date'])('rejects invalid date %s', date => {
 		expect(
 			dayDetailYearSchema.safeParse({ repositories: {}, days: { [date]: {} } })
 				.success

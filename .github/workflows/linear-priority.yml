@@ -1,0 +1,49 @@
+name: Linear Priority Labels
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: linear-priority-${{ github.event.pull_request.number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync priority labels from Linear
+    if: github.repository == 'Mnigos/mnigos.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # pull_request_target runs with secrets, so only the default branch's script runs, never the PR's code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch || github.ref_name }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/github-labels.ts
+            .github/scripts/linear-priority/linear-priority.policy.ts
+            .github/scripts/linear-priority/linear-priority.schemas.ts
+            .github/scripts/linear-priority/linear-priority.ts
+            bun.lock
+            package.json
+          sparse-checkout-cone-mode: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # Zod validates the GitHub and Linear answers; scripts stay off because this job holds a write token.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # Without the LINEAR_API_KEY secret the script prints a notice and exits 0.
+      - name: Sync priority labels
+        run: bun --no-env-file .github/scripts/linear-priority/linear-priority.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}

@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest'
 import { getCommitYears } from './commit-days.helper'
 import type { DayCounts } from './contribution.types'
 
 describe('getCommitYears', () => {
-	it('adds sources on the same date without changing either source', () => {
+	test('adds sources on the same date without changing either source', () => {
 		const sources: readonly DayCounts[] = [
 			{ '2025-01-01': 3, '2025-01-03': 7 },
 			{ '2025-01-01': 5, '2025-01-02': 11 },
@@ -18,7 +17,7 @@ describe('getCommitYears', () => {
 		expect(sources).toEqual(original)
 	})
 
-	it('sorts years and fills the calendar across year boundaries and leap day', () => {
+	test('sorts years and fills the calendar across year boundaries and leap day', () => {
 		const counts2023 = Array.from({ length: 365 }, () => 0)
 		counts2023[364] = 2
 		const counts2024 = Array.from({ length: 366 }, () => 0)
@@ -49,7 +48,7 @@ describe('getCommitYears', () => {
 		])
 	})
 
-	it('omits years between sources when they have no commits', () => {
+	test('omits years between sources when they have no commits', () => {
 		expect(
 			getCommitYears([{}, { '2025-06-01': 2 }, { '2022-11-01': 3 }]).map(
 				({ year, total }) => ({ year, total })
@@ -60,7 +59,7 @@ describe('getCommitYears', () => {
 		])
 	})
 
-	it.each([{ sources: [] }, { sources: [{}] }, { sources: [{}, {}] }])(
+	test.each([{ sources: [] }, { sources: [{}] }, { sources: [{}, {}] }])(
 		'returns no years for empty sources $sources',
 		({ sources }) => {
 			expect(getCommitYears(sources)).toEqual([])

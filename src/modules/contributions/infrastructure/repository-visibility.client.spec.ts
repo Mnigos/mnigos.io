@@ -1,5 +1,4 @@
 import { inspect } from 'node:util'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GitHubContributionsError } from './contributions.client'
 import {
 	fetchPublicRepositoryNames,
@@ -48,7 +47,7 @@ afterEach(() => {
 })
 
 describe('fetchPublicRepositoryNames', () => {
-	it('sends 205 ids in batches of 100, 100 and 5 without losing any result', async () => {
+	test('sends 205 ids in batches of 100, 100 and 5 without losing any result', async () => {
 		const ids = Array.from({ length: 205 }, (_, index) => `R_${index}`)
 		const request = vi
 			.fn<typeof fetch>()
@@ -81,7 +80,7 @@ describe('fetchPublicRepositoryNames', () => {
 		for (const body of bodies) expect(body.query).toBe(VISIBILITY_QUERY)
 	})
 
-	it.each([false, true])(
+	test.each([false, true])(
 		'omits null, private and non-repository nodes and returns the renamed public repository, with NOT_FOUND %s',
 		async missingError => {
 			const request = vi.fn<typeof fetch>().mockResolvedValueOnce(
@@ -119,7 +118,7 @@ describe('fetchPublicRepositoryNames', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		{
 			name: 'another error type',
 			errors: [{ type: 'FORBIDDEN', path: ['nodes', 0] }],
@@ -173,7 +172,7 @@ describe('fetchPublicRepositoryNames', () => {
 		}
 	)
 
-	it('rejects NOT_FOUND on nodes without partial data', async () => {
+	test('rejects NOT_FOUND on nodes without partial data', async () => {
 		const request = vi.fn<typeof fetch>().mockImplementation(async () =>
 			Response.json({
 				errors: [
@@ -194,12 +193,12 @@ describe('fetchPublicRepositoryNames', () => {
 		expect(request).toHaveBeenCalledTimes(1)
 	})
 
-	it('makes no request for an empty id list', async () => {
+	test('makes no request for an empty id list', async () => {
 		expect(await fetchPublicRepositoryNames([], token)).toEqual({})
 		expect(fetch).not.toHaveBeenCalled()
 	})
 
-	it.each([
+	test.each([
 		['a shorter answer', [publicNode]],
 		['a reordered answer', [{ ...publicNode, id: 'R_OTHER' }, publicNode]],
 	])('fails on %s instead of removing a repository', async (_case, nodes) => {

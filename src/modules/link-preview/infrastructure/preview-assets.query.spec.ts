@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises'
-import { describe, expect, it } from 'vitest'
 import { loadPreviewAssets } from './preview-assets.query'
 
 describe('loadPreviewAssets', () => {
-	it('loads all three local fonts with the renderer names and weights', async () => {
+	test('loads all three local fonts with the renderer names and weights', async () => {
 		const { fonts } = await loadPreviewAssets()
 
 		expect(fonts.map(({ name, weight }) => ({ name, weight }))).toStrictEqual([
@@ -14,7 +13,7 @@ describe('loadPreviewAssets', () => {
 		for (const font of fonts) expect(font.data.byteLength).toBeGreaterThan(0)
 	})
 
-	it.each([
+	test.each([
 		['Martian Mono', 800, 'MartianMono-CnxBd.ttf'],
 		['Martian Mono', 400, 'MartianMono-CnRg.ttf'],
 		['Archivo', 400, 'Archivo-Regular.ttf'],
@@ -32,7 +31,7 @@ describe('loadPreviewAssets', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		['bg', 'bg'],
 		['ink', 'ink'],
 		['dim', 'dim'],
@@ -56,7 +55,7 @@ describe('loadPreviewAssets', () => {
 		expect(colors[name]).toBe(expected)
 	})
 
-	it('indexes contribution colors from cell through level 8 in global.css order', async () => {
+	test('indexes contribution colors from cell through level 8 in global.css order', async () => {
 		const { colors } = await loadPreviewAssets()
 		const css = await readFile(
 			new URL('../../../styles/global.css', import.meta.url),
@@ -84,7 +83,7 @@ describe('loadPreviewAssets', () => {
 		expect(colors.levels).toStrictEqual(expected)
 	})
 
-	it('embeds the favicon SVG as a self-contained data URL', async () => {
+	test('embeds the favicon SVG as a self-contained data URL', async () => {
 		const { logo } = await loadPreviewAssets()
 		const expected = await readFile(
 			new URL('../../../../public/favicon.svg', import.meta.url),

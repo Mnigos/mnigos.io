@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { getContributionStrip } from './contribution-strip.helper'
 
 const COLORS = [
@@ -14,7 +13,7 @@ const COLORS = [
 ]
 
 describe('getContributionStrip', () => {
-	it('draws one cell per level in the supplied order with its indexed color', () => {
+	test('draws one cell per level in the supplied order with its indexed color', () => {
 		const levels = [8, 5, 0, 3, 7, 1, 4, 6, 2, 0]
 		const strip = getContributionStrip(levels, COLORS)
 
@@ -35,7 +34,7 @@ describe('getContributionStrip', () => {
 		])
 	})
 
-	it.each([1, 26])(
+	test.each([1, 26])(
 		'fills the 1040 pixel content width with %i square cells and 6 pixel gaps',
 		weeks => {
 			const strip = getContributionStrip(

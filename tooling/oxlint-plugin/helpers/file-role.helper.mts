@@ -35,7 +35,7 @@ export type ModuleLayer = (typeof MODULE_LAYERS)[number]
 
 const ROLE = `(${ROLE_SUFFIXES.join('|')})`
 const ROLE_FILE_PATTERN = new RegExp(
-	String.raw`^[a-z0-9]+(?:-[a-z0-9]+)*\.${ROLE}(?:\.${ROLE})?(?:\.spec)?\.ts$`,
+	String.raw`^[a-z0-9]+(?:-[a-z0-9]+)*\.${ROLE}(?:\.${ROLE})?(?:(?:\.convention)?\.spec)?\.ts$`,
 	'u'
 )
 const MODULE_PATH_PATTERN = /(?:^|\/)src\/modules\/([^/]+)\/(?:([^/]+)\/)?/u
@@ -50,6 +50,7 @@ export interface ModulePath {
 	folder: string | undefined
 }
 
+/** The path with forward slashes and its basename. */
 export function toFilePath(filename: string): FilePath {
 	const path = filename.replaceAll('\\', '/')
 
@@ -59,6 +60,7 @@ export function toFilePath(filename: string): FilePath {
 	}
 }
 
+/** Whether the path has a folder with this exact name. */
 export function hasSegment({ path }: FilePath, segment: string): boolean {
 	return path.includes(`/${segment}/`) || path.startsWith(`${segment}/`)
 }
@@ -82,6 +84,7 @@ export function getModulePath({ path }: FilePath): ModulePath | undefined {
 	return match?.[1] ? { module: match[1], folder: match[2] } : undefined
 }
 
+/** Whether the folder is one of the module layers. */
 export function isModuleLayer(
 	folder: string | undefined
 ): folder is ModuleLayer {

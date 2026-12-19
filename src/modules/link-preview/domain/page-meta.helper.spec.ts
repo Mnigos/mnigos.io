@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { getPageMeta, type PageMetaInput } from './page-meta.helper'
 
 const page: PageMetaInput = {
@@ -10,7 +9,7 @@ const page: PageMetaInput = {
 }
 
 describe('getPageMeta', () => {
-	it.each(
+	test.each(
 		['https://mnigos.io', 'https://mnigos.io/'].flatMap(site =>
 			['/', '/work/', '/blog/nested-post/'].map(pathname => ({
 				site,
@@ -32,7 +31,7 @@ describe('getPageMeta', () => {
 		})
 	})
 
-	it('uses the supplied site instead of a hardcoded production host', () => {
+	test('uses the supplied site instead of a hardcoded production host', () => {
 		const { canonical, tags } = getPageMeta({
 			...page,
 			site: 'https://example.com/',
@@ -49,7 +48,7 @@ describe('getPageMeta', () => {
 		})
 	})
 
-	it('emits the complete website metadata without article or account tags', () => {
+	test('emits the complete website metadata without article or account tags', () => {
 		const { tags } = getPageMeta(page)
 
 		expect(tags).toHaveLength(16)
@@ -75,7 +74,7 @@ describe('getPageMeta', () => {
 		)
 	})
 
-	it.each([
+	test.each([
 		['2026-11-25T00:00:00Z', '2026-11-25T00:00:00.000Z'],
 		['2026-11-25T00:30:00+02:00', '2026-11-24T22:30:00.000Z'],
 		['2026-12-31T23:30:00-02:00', '2027-01-01T01:30:00.000Z'],
@@ -99,7 +98,7 @@ describe('getPageMeta', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		['https://x.com/mnigos0', '@mnigos0'],
 		['https://x.com/another_author', '@another_author'],
 	])('derives both account tags from %s', (xProfileUrl, expected) => {
@@ -109,7 +108,7 @@ describe('getPageMeta', () => {
 		expect(tags).toContainEqual({ name: 'twitter:creator', content: expected })
 	})
 
-	it('preserves content punctuation for the HTML renderer to escape', () => {
+	test('preserves content punctuation for the HTML renderer to escape', () => {
 		const title = 'A "title" & <preview>'
 		const description = 'Reader\'s "description" & details.'
 		const { tags } = getPageMeta({ ...page, title, description })
@@ -120,7 +119,7 @@ describe('getPageMeta', () => {
 		expect(tags).toContainEqual({ name: 'twitter:image:alt', content: title })
 	})
 
-	it('uses unique property keys for Open Graph and article tags and name keys for X', () => {
+	test('uses unique property keys for Open Graph and article tags and name keys for X', () => {
 		const { tags } = getPageMeta({
 			...page,
 			publishedAt: new Date('2026-11-25'),

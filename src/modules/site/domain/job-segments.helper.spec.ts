@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { getWeekCount } from '../../contributions/domain/contribution-weeks.helper'
 import { PROFILE } from '../../profile/content/profile.content'
 import type { Job } from '../../profile/domain/profile.schemas'
@@ -15,13 +14,13 @@ function makeJob(period: Job['period'], company = 'Example'): Job {
 }
 
 describe('getJobSegments', () => {
-	it('leaves a year without jobs as one unlabeled segment', () => {
+	test('leaves a year without jobs as one unlabeled segment', () => {
 		expect(getJobSegments(2024, [])).toStrictEqual([
 			{ start: '2024-01-01', fromWeek: 0, toWeek: 53 },
 		])
 	})
 
-	it('splits at the start month and after the inclusive end month', () => {
+	test('splits at the start month and after the inclusive end month', () => {
 		const jobs: Job[] = [makeJob({ start: '2024-03', end: '2024-07' })]
 
 		expect(getJobSegments(2024, jobs)).toStrictEqual([
@@ -36,7 +35,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it('deduplicates and sorts boundaries regardless of job order and ignores other years', () => {
+	test('deduplicates and sorts boundaries regardless of job order and ignores other years', () => {
 		const jobs: Job[] = [
 			makeJob({ start: '2024-10', end: '2024-12' }),
 			makeJob({ start: '2025-03', end: '2025-06' }),
@@ -53,7 +52,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it('does not add a boundary for a job starting in January', () => {
+	test('does not add a boundary for a job starting in January', () => {
 		const jobs: Job[] = [makeJob({ start: '2024-01' })]
 
 		expect(getJobSegments(2024, jobs)).toStrictEqual([
@@ -66,7 +65,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it.each([
+	test.each([
 		{ year: 2024, label: { company: 'Example', role: 'Engineer' } },
 		{ year: 2025, label: undefined },
 	])('does not split $year for a December 2024 end', ({ year, label }) => {
@@ -82,7 +81,7 @@ describe('getJobSegments', () => {
 		expect(segments[0]?.label).toStrictEqual(label)
 	})
 
-	it('labels the job covering each start and leaves the gap between jobs unlabeled', () => {
+	test('labels the job covering each start and leaves the gap between jobs unlabeled', () => {
 		const jobs: Job[] = [
 			makeJob({ start: '2024-10' }, 'Later'),
 			makeJob({ start: '2023-01', end: '2024-03' }, 'Earlier'),
@@ -105,7 +104,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it.each([2025, 2026, 2035])(
+	test.each([2025, 2026, 2035])(
 		'keeps a current job covering the whole of %i',
 		year => {
 			const jobs: Job[] = [makeJob({ start: '2024-10' })]
@@ -121,7 +120,7 @@ describe('getJobSegments', () => {
 		}
 	)
 
-	it('labels a year with a promotion by the role held at its end', () => {
+	test('labels a year with a promotion by the role held at its end', () => {
 		const job: Job = {
 			...makeJob({ start: '2025-06' }),
 			roles: [
@@ -140,7 +139,7 @@ describe('getJobSegments', () => {
 		})
 	})
 
-	it('drops the role when a job segment spans exactly 19 columns', () => {
+	test('drops the role when a job segment spans exactly 19 columns', () => {
 		const jobs: Job[] = [makeJob({ start: '2023-09' })]
 
 		expect(getJobSegments(2023, jobs)).toStrictEqual([
@@ -154,7 +153,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it('retains the role when a job segment spans 21 columns', () => {
+	test('retains the role when a job segment spans 21 columns', () => {
 		const jobs: Job[] = [makeJob({ start: '2023-02', end: '2023-06' })]
 
 		expect(getJobSegments(2023, jobs)).toStrictEqual([
@@ -169,7 +168,7 @@ describe('getJobSegments', () => {
 		])
 	})
 
-	it.each([
+	test.each([
 		{
 			year: 2021,
 			expected: [

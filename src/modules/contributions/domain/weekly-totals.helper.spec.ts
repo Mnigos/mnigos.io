@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest'
 import { getWeeklyTotals } from './weekly-totals.helper'
 
 describe('getWeeklyTotals', () => {
-	it('starts buckets at from and clips the last bucket at to', () => {
+	test('starts buckets at from and clips the last bucket at to', () => {
 		const counts = Array.from({ length: 365 }, (_, index) => index + 1)
 
 		expect(
@@ -17,7 +16,7 @@ describe('getWeeklyTotals', () => {
 		])
 	})
 
-	it('sums dates across a year boundary with the years in either order', () => {
+	test('sums dates across a year boundary with the years in either order', () => {
 		const counts2024 = Array.from({ length: 366 }, () => 0)
 		counts2024[364] = 2
 		counts2024[365] = 3
@@ -34,7 +33,7 @@ describe('getWeeklyTotals', () => {
 		])
 	})
 
-	it('includes leap day in a seven-day bucket', () => {
+	test('includes leap day in a seven-day bucket', () => {
 		expect(
 			getWeeklyTotals(
 				[
@@ -52,7 +51,7 @@ describe('getWeeklyTotals', () => {
 		).toEqual([{ weekStart: '2024-02-27', total: 7 }])
 	})
 
-	it('counts missing days and a missing year as zero', () => {
+	test('counts missing days and a missing year as zero', () => {
 		expect(
 			getWeeklyTotals([{ year: 2025, total: 4, counts: [4] }], {
 				from: '2024-12-30',
@@ -64,7 +63,7 @@ describe('getWeeklyTotals', () => {
 		])
 	})
 
-	it('returns zero buckets for a period without any year data', () => {
+	test('returns zero buckets for a period without any year data', () => {
 		expect(
 			getWeeklyTotals([], { from: '2025-01-01', to: '2025-01-08' })
 		).toEqual([
@@ -73,7 +72,7 @@ describe('getWeeklyTotals', () => {
 		])
 	})
 
-	it('returns one bucket containing only the date when from equals to', () => {
+	test('returns one bucket containing only the date when from equals to', () => {
 		expect(
 			getWeeklyTotals([{ year: 2025, total: 100, counts: [99, 1] }], {
 				from: '2025-01-02',
@@ -82,7 +81,7 @@ describe('getWeeklyTotals', () => {
 		).toEqual([{ weekStart: '2025-01-02', total: 1 }])
 	})
 
-	it('returns no buckets for a reversed period', () => {
+	test('returns no buckets for a reversed period', () => {
 		expect(
 			getWeeklyTotals([], { from: '2025-01-02', to: '2025-01-01' })
 		).toEqual([])

@@ -1,5 +1,4 @@
 import type { CollectionEntry } from 'astro:content'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BLOG_PAGE } from '../../blog/content/blog-page.content'
 import { getPublishedPosts } from '../../blog/infrastructure/posts.query'
 import { PROFILE } from '../../profile/content/profile.content'
@@ -58,7 +57,7 @@ afterEach(() => {
 })
 
 describe('preview image getStaticPaths', () => {
-	it('generates the five page images when there are no published posts', async () => {
+	test('generates the five page images when there are no published posts', async () => {
 		vi.mocked(getPublishedPosts).mockResolvedValue([])
 
 		expect(await getStaticPaths()).toStrictEqual([
@@ -109,7 +108,7 @@ describe('preview image getStaticPaths', () => {
 		expect(loadRecentWeekLevels).toHaveBeenCalledExactlyOnceWith('2026-11-25')
 	})
 
-	it('gives every published post its own image slug and front matter title', async () => {
+	test('gives every published post its own image slug and front matter title', async () => {
 		vi.mocked(getPublishedPosts).mockResolvedValue([
 			makePost('first-post', 'First post title', {
 				description: 'First description.',
@@ -147,7 +146,7 @@ describe('preview image getStaticPaths', () => {
 		expect(new Set(paths.map(({ params }) => params.slug)).size).toBe(7)
 	})
 
-	it.each([
+	test.each([
 		[0, 1],
 		[220, 1],
 		[221, 2],
@@ -169,7 +168,7 @@ describe('preview image getStaticPaths', () => {
 		}
 	)
 
-	it('uses UTC dates for the build window and post footer', async () => {
+	test('uses UTC dates for the build window and post footer', async () => {
 		vi.setSystemTime(new Date('2026-11-25T23:30:00-02:00'))
 		vi.mocked(getPublishedPosts).mockResolvedValue([
 			makePost('post', 'Post', {

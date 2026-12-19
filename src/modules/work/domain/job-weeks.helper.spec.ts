@@ -1,4 +1,3 @@
-import { assert, describe, expect, it } from 'vitest'
 import { getContributionLevel } from '../../contributions/domain/contribution-level.helper'
 import { getWeeklyTotals } from '../../contributions/domain/weekly-totals.helper'
 import { PROFILE } from '../../profile/content/profile.content'
@@ -27,7 +26,7 @@ const JOB_RANGES = [
 ]
 
 describe('getJobPeriodRange', () => {
-	it.each([
+	test.each([
 		['2025-04', '2025-04-30'],
 		['2025-05', '2025-05-31'],
 		['2024-02', '2024-02-29'],
@@ -39,20 +38,23 @@ describe('getJobPeriodRange', () => {
 		).toStrictEqual({ from: `${month}-01`, to })
 	})
 
-	it('ends a current job on the supplied date', () => {
+	test('ends a current job on the supplied date', () => {
 		expect(getJobPeriodRange({ start: '2025-06' }, '2025-06-01')).toStrictEqual(
 			{ from: '2025-06-01', to: '2025-06-01' }
 		)
 	})
 
-	it.each(JOB_RANGES)('maps the real $company period', ({ company, range }) => {
-		const job = PROFILE.jobs.find(candidate => candidate.company === company)
+	test.each(JOB_RANGES)(
+		'maps the real $company period',
+		({ company, range }) => {
+			const job = PROFILE.jobs.find(candidate => candidate.company === company)
 
-		assert(job !== undefined)
-		expect(getJobPeriodRange(job.period, TODAY)).toStrictEqual(range)
-	})
+			assert(job !== undefined)
+			expect(getJobPeriodRange(job.period, TODAY)).toStrictEqual(range)
+		}
+	)
 
-	it.each(JOB_RANGES)(
+	test.each(JOB_RANGES)(
 		'covers $weeks weeks for $company and clips the last week',
 		({ company, range, weeks, lastWeek }) => {
 			const job = PROFILE.jobs.find(candidate => candidate.company === company)
@@ -82,7 +84,7 @@ describe('getJobPeriodRange', () => {
 })
 
 describe('WEEKLY_THRESHOLDS', () => {
-	it.each([
+	test.each([
 		[0, 0],
 		[1, 1],
 		[15, 1],

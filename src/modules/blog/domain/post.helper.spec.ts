@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import {
 	formatIsoDate,
 	formatPostDate,
@@ -12,7 +11,7 @@ describe('sortNewestFirst', () => {
 	const middle = { id: 'middle', data: { publishedAt: new Date('2026-01-05') } }
 	const newest = { id: 'newest', data: { publishedAt: new Date('2026-11-25') } }
 
-	it('orders posts by publication time, newest first', () => {
+	test('orders posts by publication time, newest first', () => {
 		expect(sortNewestFirst([middle, oldest, newest])).toStrictEqual([
 			newest,
 			middle,
@@ -20,7 +19,7 @@ describe('sortNewestFirst', () => {
 		])
 	})
 
-	it('returns a new array without mutating the input or cloning posts', () => {
+	test('returns a new array without mutating the input or cloning posts', () => {
 		const posts = Object.freeze([oldest, newest, middle])
 		const result = sortNewestFirst(posts)
 
@@ -31,7 +30,7 @@ describe('sortNewestFirst', () => {
 		expect(result[2]).toBe(oldest)
 	})
 
-	it('keeps input order when publication times are equal', () => {
+	test('keeps input order when publication times are equal', () => {
 		const sameDate = {
 			id: 'same-date',
 			data: { publishedAt: new Date('2026-01-05') },
@@ -44,7 +43,7 @@ describe('sortNewestFirst', () => {
 		])
 	})
 
-	it('returns a new empty array for empty input', () => {
+	test('returns a new empty array for empty input', () => {
 		const posts = Object.freeze([])
 		const result = sortNewestFirst(posts)
 
@@ -54,14 +53,14 @@ describe('sortNewestFirst', () => {
 })
 
 describe('formatPostDate', () => {
-	it.each([
+	test.each([
 		['long', 'January 5, 2026'],
 		['short', 'Jan 5, 2026'],
 	] as const)('formats an en-US date with a %s month', (month, expected) => {
 		expect(formatPostDate(new Date(2026, 0, 5, 12), month)).toBe(expected)
 	})
 
-	it('keeps a local-midnight post on its day in the build time zone', () => {
+	test('keeps a local-midnight post on its day in the build time zone', () => {
 		const date = new Date(2026, 0, 5)
 
 		expect(formatPostDate(date, 'long')).toBe('January 5, 2026')
@@ -70,7 +69,7 @@ describe('formatPostDate', () => {
 })
 
 describe('formatIsoDate', () => {
-	it.each([
+	test.each([
 		['2026-01-05T00:00:00Z', '2026-01-05'],
 		['2026-01-05T00:30:00+02:00', '2026-01-04'],
 		['2026-12-31T23:30:00-02:00', '2027-01-01'],
@@ -81,11 +80,11 @@ describe('formatIsoDate', () => {
 })
 
 describe('getReadingMinutes', () => {
-	it.each(['', ' ', '\n\t  \r\n'])('gives one minute for %j', body => {
+	test.each(['', ' ', '\n\t  \r\n'])('gives one minute for %j', body => {
 		expect(getReadingMinutes(body)).toBe(1)
 	})
 
-	it.each([
+	test.each([
 		[1, 1],
 		[220, 1],
 		[221, 2],
@@ -97,7 +96,7 @@ describe('getReadingMinutes', () => {
 		expect(getReadingMinutes(body)).toBe(expected)
 	})
 
-	it.each(['\n', '\t', '\r\n', ' \n\t '])(
+	test.each(['\n', '\t', '\r\n', ' \n\t '])(
 		'counts words separated by %j',
 		separator => {
 			const body = Array.from({ length: 221 }, () => 'word').join(separator)
@@ -113,7 +112,7 @@ describe('getPostNeighbours', () => {
 	const oldest = { id: 'oldest' }
 	const posts = [newest, middle, oldest]
 
-	it.each([
+	test.each([
 		['newest', middle, undefined],
 		['middle', oldest, newest],
 		['oldest', undefined, middle],
@@ -129,21 +128,21 @@ describe('getPostNeighbours', () => {
 		}
 	)
 
-	it('has no neighbours for a single post', () => {
+	test('has no neighbours for a single post', () => {
 		expect(getPostNeighbours([newest], newest.id)).toStrictEqual({
 			previous: undefined,
 			next: undefined,
 		})
 	})
 
-	it('has no neighbours in an empty collection', () => {
+	test('has no neighbours in an empty collection', () => {
 		expect(getPostNeighbours([], newest.id)).toStrictEqual({
 			previous: undefined,
 			next: undefined,
 		})
 	})
 
-	it('does not mutate the input order or posts', () => {
+	test('does not mutate the input order or posts', () => {
 		const frozen = Object.freeze(posts.map(post => Object.freeze({ ...post })))
 
 		expect(getPostNeighbours(frozen, middle.id)).toStrictEqual({

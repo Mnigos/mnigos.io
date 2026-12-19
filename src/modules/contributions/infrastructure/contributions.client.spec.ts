@@ -1,18 +1,24 @@
 import { inspect } from 'node:util'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { graphql } from '@octokit/graphql'
 import type { ContributionYear } from '../domain/contribution.types'
 import { addDays } from '../domain/iso-date.helper'
-import { fetchContributionYears } from './contributions.client'
+import {
+	fetchContributionYears,
+	GitHubContributionsError,
+	requestGitHub,
+} from './contributions.client'
 import snapshot from './contributions.snapshot.json'
 import gitLabEvents from './gitlab-events.snapshot.json'
 
 const token = 'test-token-123'
+
 const gitLabYearTotals: Readonly<Record<number, number>> = {
 	2021: 155,
 	2022: 2887,
 	2023: 1577,
 	2024: 16,
 }
+
 const gitLabDailyCounts = new Map(
 	Object.entries(gitLabEvents.days).map(([date, counts]) => [
 		date,
@@ -122,7 +128,7 @@ afterEach(() => {
 })
 
 describe('fetchContributionYears', () => {
-	it.each([
+	test.each([
 		{ year: 2024, days: 366, march1: 60 },
 		{ year: 2025, days: 365, march1: 59 },
 	])(
@@ -145,7 +151,7 @@ describe('fetchContributionYears', () => {
 		}
 	)
 
-	it('requests every UTC year from 2021 through the current year with the token only in authorization', async () => {
+	test('requests every UTC year from 2021 through the current year with the token only in authorization', async () => {
 		const fetchMock = stubCalendars()
 		const { years } = await fetchContributionYears(token)
 
@@ -176,7 +182,7 @@ describe('fetchContributionYears', () => {
 		}
 	})
 
-	it.each([
+	test.each([
 		{
 			name: 'present',
 			expiration: '2026-12-25 00:00:00 UTC',
@@ -209,14 +215,14 @@ describe('fetchContributionYears', () => {
 		}
 	)
 
-	it('returns undefined when no response has an expiration header', async () => {
+	test('returns undefined when no response has an expiration header', async () => {
 		stubCalendars()
 		const result = await fetchContributionYears(token)
 
 		expect(result.tokenExpiration).toBeUndefined()
 	})
 
-	it('explains how to rotate a rejected token without exposing it', async () => {
+	test('explains how to rotate a rejected token without exposing it', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi
@@ -237,7 +243,7 @@ describe('fetchContributionYears', () => {
 		expect(inspect(failure, { depth: Infinity })).not.toContain(token)
 	})
 
-	it.each([403, 500])(
+	test.each([403, 500])(
 		'throws HTTP %i without exposing the response body or token',
 		async status => {
 			vi.stubGlobal(
@@ -258,7 +264,7 @@ describe('fetchContributionYears', () => {
 		}
 	)
 
-	it('throws without the GraphQL error messages or the token', async () => {
+	test('throws without the GraphQL error messages or the token', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn<typeof fetch>().mockImplementation(async () =>
@@ -277,7 +283,7 @@ describe('fetchContributionYears', () => {
 		expect(String(failure)).not.toContain(token)
 	})
 
-	it('throws when a successful response has no calendar', async () => {
+	test('throws when a successful response has no calendar', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi
@@ -290,7 +296,7 @@ describe('fetchContributionYears', () => {
 		)
 	})
 
-	it('throws GraphQL errors that come with partial data', async () => {
+	test('throws GraphQL errors that come with partial data', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn<typeof fetch>().mockImplementation(async () =>
@@ -308,7 +314,7 @@ describe('fetchContributionYears', () => {
 })
 
 describe('loadContributionYears', () => {
-	it.each([undefined, ''])(
+	test.each([undefined, ''])(
 		'reads the snapshot and logs one line when the token is %s',
 		async value => {
 			vi.stubEnv('GITHUB_TOKEN', token)
@@ -333,7 +339,7 @@ describe('loadContributionYears', () => {
 		}
 	)
 
-	it('fetches with the token and logs all fetched year totals in one line', async () => {
+	test('fetches with the token and logs all fetched year totals in one line', async () => {
 		const { loadContributionYears } = await loadClientWithToken(token)
 		const fetchMock = stubCalendars()
 		const years = await loadContributionYears()
@@ -359,7 +365,7 @@ describe('loadContributionYears', () => {
 		expect(JSON.stringify(years)).not.toContain(token)
 	})
 
-	it('throws a failed token fetch without logging snapshot success', async () => {
+	test('throws a failed token fetch without logging snapshot success', async () => {
 		const { loadContributionYears } = await loadClientWithToken(token)
 		vi.stubGlobal(
 			'fetch',
@@ -374,7 +380,7 @@ describe('loadContributionYears', () => {
 		expect(console.info).not.toHaveBeenCalled()
 	})
 
-	it('drops the Octokit error, so nothing from the response is kept', async () => {
+	test('drops the Octokit error, so nothing from the response is kept', async () => {
 		const { loadContributionYears } = await loadClientWithToken(token)
 		vi.stubGlobal(
 			'fetch',
@@ -396,4 +402,85 @@ describe('loadContributionYears', () => {
 		expect(inspect(failure, { depth: Infinity })).not.toContain(token)
 		expect(console.info).not.toHaveBeenCalled()
 	})
+})
+
+function stubGitHubRequest(fetchMock: typeof fetch) {
+	vi.stubGlobal('fetch', fetchMock)
+	return graphql.defaults({ request: { fetch } })
+}
+
+describe('requestGitHub', () => {
+	const label = 'Test GitHub request'
+	const query = 'query { viewer { login } }'
+	const data = { viewer: { login: 'example-user' } }
+	const responseMessage = 'Private response details'
+
+	test('retries one HTTP 502 and returns the successful response data', async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				Response.json({ message: responseMessage }, { status: 502 })
+			)
+			.mockResolvedValueOnce(Response.json({ data }))
+		const request = stubGitHubRequest(fetchMock)
+
+		expect(await requestGitHub(request, label, query, {})).toEqual(data)
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+	})
+
+	test('retries one network error and returns the successful response data', async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockRejectedValueOnce(new TypeError('Connection dropped'))
+			.mockResolvedValueOnce(Response.json({ data }))
+		const request = stubGitHubRequest(fetchMock)
+
+		expect(await requestGitHub(request, label, query, {})).toEqual(data)
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+	})
+
+	test.each([
+		{
+			name: 'two HTTP 502 failures',
+			response: () =>
+				Response.json({ message: responseMessage }, { status: 502 }),
+			reason: 'HTTP 502',
+			requests: 2,
+		},
+		{
+			name: 'an HTTP 401 failure',
+			response: () =>
+				Response.json({ message: responseMessage }, { status: 401 }),
+			reason:
+				'HTTP 401, GitHub rejected GH_CONTRIBUTIONS_TOKEN. Create a classic token with the read:user scope, store it with `gh secret set GH_CONTRIBUTIONS_TOKEN --repo Mnigos/mnigos.io`, then rerun the workflow (docs/deploy.md)',
+			requests: 1,
+		},
+		{
+			name: 'a GraphQL failure',
+			response: () => Response.json({ errors: [{ message: responseMessage }] }),
+			reason: 'GraphQL error',
+			requests: 1,
+		},
+	])(
+		'sanitizes $name after exactly $requests requests',
+		async ({ response, reason, requests }) => {
+			const fetchMock = vi
+				.fn<typeof fetch>()
+				.mockImplementation(async () => response())
+			const request = stubGitHubRequest(fetchMock)
+			const failure = await requestGitHub(request, label, query, {}).catch(
+				(error: unknown) => error
+			)
+
+			expect(fetchMock).toHaveBeenCalledTimes(requests)
+			expect(failure).toBeInstanceOf(GitHubContributionsError)
+			expect(inspect(failure, { depth: Infinity })).not.toContain(
+				responseMessage
+			)
+			expect(failure).not.toHaveProperty('cause')
+			expect(String(failure)).toBe(
+				`GitHubContributionsError: ${label}: ${reason}`
+			)
+		}
+	)
 })

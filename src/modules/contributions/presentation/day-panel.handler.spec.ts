@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as route from '../../../pages/contributions/[year].json'
 import type { RepositoryDay } from '../domain/day-detail.schemas'
 import { loadContributionYears } from '../infrastructure/contributions.client'
@@ -24,7 +23,7 @@ afterEach(() => {
 })
 
 describe('day panel endpoint', () => {
-	it('generates one static path per supplied grid year with that year as props', async () => {
+	test('generates one static path per supplied grid year with that year as props', async () => {
 		const years = [
 			{ year: 2021, total: 0, counts: [] },
 			{ year: 2024, total: 1, counts: [1] },
@@ -42,13 +41,13 @@ describe('day panel endpoint', () => {
 		expect(loadDayPanelSources).not.toHaveBeenCalled()
 	})
 
-	it('generates no paths when there are no grid years', async () => {
+	test('generates no paths when there are no grid years', async () => {
 		vi.mocked(loadContributionYears).mockResolvedValue([])
 
 		expect(await getStaticPaths()).toStrictEqual([])
 	})
 
-	it('returns JSON containing public detail and private counts, without unused names or identity fields', async () => {
+	test('returns JSON containing public detail and private counts, without unused names or identity fields', async () => {
 		const fetchMock = vi
 			.fn<typeof fetch>()
 			.mockRejectedValue(new Error('Unexpected network request'))
@@ -124,7 +123,7 @@ describe('day panel endpoint', () => {
 		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
-	it('keeps the thin route wired to the handler exports', () => {
+	test('keeps the thin route wired to the handler exports', () => {
 		expect(route.GET).toBe(GET)
 		expect(route.getStaticPaths).toBe(getStaticPaths)
 	})

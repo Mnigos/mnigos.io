@@ -17,6 +17,7 @@ export function getWeekOfYear(date: string) {
 	return Math.floor((getDayOfYear(date) + jan1Weekday) / 7)
 }
 
+/** The number of calendar columns a year needs, counting the partial first and last weeks. */
 export function getWeekCount(year: number) {
 	return Math.ceil((getJan1Weekday(year) + getDaysInYear(year)) / 7)
 }

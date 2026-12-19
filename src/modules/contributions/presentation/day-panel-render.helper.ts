@@ -16,6 +16,7 @@ interface ItemGroup {
 	items: HTMLElement[]
 }
 
+/** A fresh copy of the day panel template with this name; throws when the page lacks it. */
 export function cloneTemplate(name: string) {
 	const element = document
 		.querySelector<HTMLTemplateElement>(`[data-day-template="${name}"]`)
@@ -27,6 +28,7 @@ export function cloneTemplate(name: string) {
 	return element
 }
 
+/** The element marked with this slot name; throws when the template lacks it. */
 export function getSlot(element: Element, name: string) {
 	const slot = element.querySelector<HTMLElement>(`[data-slot="${name}"]`)
 
@@ -173,6 +175,7 @@ function renderGitLab(kinds: Readonly<Record<string, number>>) {
 	return line
 }
 
+/** The day panel rows in display order: repositories, rigtch.fm, other private work, the split note and GitLab. */
 export function renderDayRows({
 	repositories,
 	rigtchFm,
