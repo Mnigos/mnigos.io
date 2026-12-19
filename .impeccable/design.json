@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T02:14:58Z",
+  "title": "Design System: mnigos.io",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Near-black",
+        "canonical": "#0a0a0b",
+        "usage": "The page, and text on cinnabar.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "cell": {
+        "role": "neutral",
+        "displayName": "Cell",
+        "canonical": "#171615",
+        "usage": "An empty contribution day, inline code background, screenshot frames.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "code": {
+        "role": "neutral",
+        "displayName": "Code",
+        "canonical": "#111110",
+        "usage": "Code blocks and the day tooltip.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#ece8df",
+        "usage": "Headings, names, link text, the 2px section rules and the outline of a hovered or picked day.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "Body",
+        "canonical": "#d6d2c8",
+        "usage": "Paragraphs and post prose.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "canonical": "#aaa59b",
+        "usage": "Secondary text, dates, navigation at rest, descriptions under titles.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#7f7a70",
+        "usage": "Legends, the .io in the wordmark, contribution totals, notes in the day detail. The lowest text colour in use, at 4.6:1 on Near-black.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#272724",
+        "usage": "Row dividers and box borders.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line strong",
+        "canonical": "#3b3a35",
+        "usage": "Borders of profile links, day panel buttons and the tooltip.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Cinnabar",
+        "canonical": "#ff5a2e",
+        "usage": "The hexagon mark, the Contact and Open rigtch.fm buttons, the hand-drawn stroke, numbers in the open source list, month labels in the rigtch.fm history, bullets in the job lists, text selection and keyboard focus outlines. Also level 4 of the contribution scale.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Soft cinnabar",
+        "canonical": "#ffc2a3",
+        "usage": "The hover state of every cinnabar button, and strings in code blocks.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "Near-black on cinnabar",
+        "canonical": "#0a0a0b",
+        "usage": "Text on Cinnabar and Soft cinnabar buttons and on selected text.",
+        "tonalRamp": [
+          "#0a0a0b",
+          "#111110",
+          "#171615",
+          "#272724",
+          "#3b3a35",
+          "#7f7a70",
+          "#aaa59b",
+          "#d6d2c8",
+          "#ece8df"
+        ]
+      },
+      "level-1": {
+        "role": "semantic",
+        "displayName": "Heat 1",
+        "canonical": "#3a1a10",
+        "usage": "Dark ember, the first step of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-2": {
+        "role": "semantic",
+        "displayName": "Heat 2",
+        "canonical": "#6e2a14",
+        "usage": "Step 2 of 8 of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-3": {
+        "role": "semantic",
+        "displayName": "Heat 3",
+        "canonical": "#b23f1a",
+        "usage": "Step 3 of 8 of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-4": {
+        "role": "semantic",
+        "displayName": "Heat 4",
+        "canonical": "#ff5a2e",
+        "usage": "Cinnabar, the middle of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-5": {
+        "role": "semantic",
+        "displayName": "Heat 5",
+        "canonical": "#ff8a66",
+        "usage": "Step 5 of 8 of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-6": {
+        "role": "semantic",
+        "displayName": "Heat 6",
+        "canonical": "#ffb89c",
+        "usage": "Step 6 of 8 of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-7": {
+        "role": "semantic",
+        "displayName": "Heat 7",
+        "canonical": "#ffe1d2",
+        "usage": "Step 7 of 8 of the contribution scale. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      },
+      "level-8": {
+        "role": "semantic",
+        "displayName": "Heat 8",
+        "canonical": "#ffffff",
+        "usage": "White, the busiest days. Used only where it encodes a number of contributions or commits.",
+        "tonalRamp": [
+          "#171615",
+          "#3a1a10",
+          "#6e2a14",
+          "#b23f1a",
+          "#ff5a2e",
+          "#ff8a66",
+          "#ffb89c",
+          "#ffe1d2",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles on /work, /rigtch and /uses; 2.25rem below 35rem."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Company and product names on /work."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section headings and the date in the day detail."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Fact values such as 73,000 and 362M; the year labels of the grid use the heading style at this size."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The home intro and the /rigtch summary, 24em and 34em wide."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Row titles such as a project, a post, a feature or a repository in the day detail."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The default."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Post text, at most 34em wide and 16.5px on phones; the first paragraph is 20px in Ink."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fact labels, legends and the job label above each grid segment; 0.71875rem on phones."
+      },
+      "date": {
+        "displayName": "Date",
+        "purpose": "Post dates, periods, history months and reading time; the tooltip date and contribution totals use 0.71875rem."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "header-compact",
+        "value": "linear, scroll(root), range 0 to 5.625rem",
+        "purpose": "The sticky header shrinks its padding from 18px to 9px, the mark from 26px to 20px and the wordmark from 16.5px to 15px over the first 90px of scroll. Only with motion allowed and scroll timeline support."
+      },
+      {
+        "name": "scroll-progress",
+        "value": "linear, scroll(root), clip-path inset(0 100% 0 0) to inset(0)",
+        "purpose": "The hand-drawn line under the header grows with reading progress wherever scroll timelines exist, reduced motion included."
+      },
+      {
+        "name": "disclosure-open",
+        "value": "block-size 200ms ease",
+        "purpose": "A repository row in the day detail opens to its pull requests and commits. Off with reduced motion or without ::details-content."
+      },
+      {
+        "name": "chevron-turn",
+        "value": "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "The repository chevron turns 90 degrees as the row opens. Off with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "35rem",
+        "purpose": "Phone layout below it: 16px gutter, one-column term grids, 0 radius contribution cells, 44px day panel buttons; 28px gutter from it up."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The header Contact button, solid Cinnabar and square; it jumps to the footer links.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#contact\">Contact</a>",
+      "css": ".ds-btn-primary { display: inline-block; background: var(--color-accent, #ff5a2e); color: var(--color-on-accent, #0a0a0b); padding: 7px 14px; font: 700 0.8125rem/1.3125rem var(--font-sans, Archivo, system-ui, sans-serif); text-decoration: none; border: none; border-radius: 0; } .ds-btn-primary:hover { background: var(--color-accent-soft, #ffc2a3); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Open Product Button",
+      "kind": "button",
+      "refersTo": "button-product",
+      "description": "Open rigtch.fm, the larger Cinnabar button at the top and the bottom of /rigtch.",
+      "html": "<a class=\"ds-btn-product\" href=\"https://rigtch.fm\" target=\"_blank\" rel=\"noreferrer\">Open rigtch.fm<span aria-hidden=\"true\"> ↗</span></a>",
+      "css": ".ds-btn-product { display: inline-block; background: var(--color-accent, #ff5a2e); color: var(--color-on-accent, #0a0a0b); padding: 10px 18px; font: 700 0.90625rem/1.25rem var(--font-sans, Archivo, system-ui, sans-serif); white-space: nowrap; text-decoration: none; border-radius: 0; } .ds-btn-product:hover { background: var(--color-accent-soft, #ffc2a3); } .ds-btn-product:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Profile Link",
+      "kind": "chip",
+      "refersTo": "profile-link",
+      "description": "Bordered square links to GitHub, X, LinkedIn and RSS, in the footer.",
+      "html": "<div class=\"ds-profile-links\"><a class=\"ds-profile-link\" href=\"#\">GitHub</a><a class=\"ds-profile-link\" href=\"#\">X</a><a class=\"ds-profile-link\" href=\"#\">LinkedIn</a><a class=\"ds-profile-link\" href=\"#\">RSS</a></div>",
+      "css": ".ds-profile-links { display: flex; flex-wrap: wrap; gap: 6px; } .ds-profile-link { border: 1px solid var(--color-line-strong, #3b3a35); padding: 5px 11px; font: 500 0.8125rem/1.1875rem var(--font-sans, Archivo, system-ui, sans-serif); color: var(--color-ink, #ece8df); text-decoration: none; border-radius: 0; } .ds-profile-link:hover { border-color: var(--color-accent, #ff5a2e); color: var(--color-accent, #ff5a2e); } .ds-profile-link:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header navigation in Dim; hover turns Ink, the current page is Ink with the hand-drawn stroke under it.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\">Work</a><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">rigtch.fm</a><a class=\"ds-nav-link\" href=\"#\">Blog</a><a class=\"ds-nav-link\" href=\"#\">Uses</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 20px; font: 400 0.90625rem/1.25rem var(--font-sans, Archivo, system-ui, sans-serif); } .ds-nav-link { padding: 3px 0 8px; color: var(--color-dim, #aaa59b); text-decoration: none; } .ds-nav-link:hover { color: var(--color-ink, #ece8df); } .ds-nav-link[aria-current='page'] { color: var(--color-ink, #ece8df); background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 L 28 2.9 L 61 3.8 L 97 2.7 L 133 3.5 L 168 2.6 L 198.5 3.3 L 197.8 6.6 L 166 5.8 L 131 6.8 L 96 5.9 L 60 6.9 L 27 6.1 L 2.2 7.0 Z' fill='%23ff5a2e'/%3E%3C/svg%3E\") left bottom / 100% 9px no-repeat; } .ds-nav-link:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Inline Link",
+      "kind": "custom",
+      "refersTo": "inline-link",
+      "description": "Ink text with the hand-drawn Cinnabar stroke under it, repeated on each wrapped line; hover turns Cinnabar.",
+      "html": "<p class=\"ds-prose\">I wrote about <a class=\"ds-inline-link\" href=\"#\">why rigtch.fm stores every play</a> and what that did to the database.</p>",
+      "css": ".ds-prose { max-width: 34em; font: 400 17.5px/1.68 var(--font-sans, Archivo, system-ui, sans-serif); color: var(--color-body, #d6d2c8); } .ds-inline-link { color: var(--color-ink, #ece8df); text-decoration: none; padding-bottom: 8px; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 L 28 2.9 L 61 3.8 L 97 2.7 L 133 3.5 L 168 2.6 L 198.5 3.3 L 197.8 6.6 L 166 5.8 L 131 6.8 L 96 5.9 L 60 6.9 L 27 6.1 L 2.2 7.0 Z' fill='%23ff5a2e'/%3E%3C/svg%3E\") left bottom / 100% 9px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .ds-inline-link:hover { color: var(--color-accent, #ff5a2e); } .ds-inline-link:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Contribution Cell",
+      "kind": "custom",
+      "refersTo": "contribution-cell",
+      "description": "One day of the grid, coloured by the eight-step heat scale with Cell for zero; 2px corners from 35rem up, square below.",
+      "html": "<div class=\"ds-cells\"><div class=\"ds-cell ds-cell-0\" tabindex=\"0\" aria-label=\"Level 0\"></div><div class=\"ds-cell ds-cell-1\" tabindex=\"0\" aria-label=\"Level 1\"></div><div class=\"ds-cell ds-cell-2\" tabindex=\"0\" aria-label=\"Level 2\"></div><div class=\"ds-cell ds-cell-3\" tabindex=\"0\" aria-label=\"Level 3\"></div><div class=\"ds-cell ds-cell-4\" tabindex=\"0\" aria-label=\"Level 4\"></div><div class=\"ds-cell ds-cell-5\" tabindex=\"0\" aria-label=\"Level 5\"></div><div class=\"ds-cell ds-cell-6\" tabindex=\"0\" aria-label=\"Level 6\"></div><div class=\"ds-cell ds-cell-7\" tabindex=\"0\" aria-label=\"Level 7\"></div><div class=\"ds-cell ds-cell-8\" tabindex=\"0\" aria-label=\"Level 8\"></div></div>",
+      "css": ".ds-cells { display: grid; grid-template-columns: repeat(9, 14px); gap: 2px; } .ds-cell { aspect-ratio: 1; border-radius: 2px; background: var(--color-cell, #171615); } .ds-cell-1 { background: var(--color-level-1, #3a1a10); } .ds-cell-2 { background: var(--color-level-2, #6e2a14); } .ds-cell-3 { background: var(--color-level-3, #b23f1a); } .ds-cell-4 { background: var(--color-level-4, #ff5a2e); } .ds-cell-5 { background: var(--color-level-5, #ff8a66); } .ds-cell-6 { background: var(--color-level-6, #ffb89c); } .ds-cell-7 { background: var(--color-level-7, #ffe1d2); } .ds-cell-8 { background: var(--color-level-8, #ffffff); } .ds-cell:hover { outline: 1px solid var(--color-ink, #ece8df); outline-offset: 1px; } .ds-cell:focus-visible { outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 1px; } @media (width < 35rem) { .ds-cell { border-radius: 0; } }"
+    },
+    {
+      "name": "Day Tooltip",
+      "kind": "custom",
+      "refersTo": "day-tooltip",
+      "description": "The 184px square panel over a hovered or focused day: date in Dim mono, count in Archivo 600, and the GitHub and GitLab split when both exist.",
+      "html": "<div class=\"ds-tooltip\" role=\"tooltip\"><span class=\"ds-tooltip-date\">Wed, 18 Nov 2026</span><span class=\"ds-tooltip-split\">GitHub 12 · GitLab 3</span><span class=\"ds-tooltip-count\">15 contributions</span></div>",
+      "css": ".ds-tooltip { display: flex; flex-direction: column; width: 184px; box-sizing: border-box; padding: 12px 12px 9px; border: 1px solid var(--color-line-strong, #3b3a35); background: var(--color-code, #111110); border-radius: 0; } .ds-tooltip-date, .ds-tooltip-split { font: 400 0.71875rem/20px var(--font-mono, 'Martian Mono', ui-monospace, monospace); font-stretch: 80%; color: var(--color-dim, #aaa59b); } .ds-tooltip-count { font: 600 0.9375rem/20px var(--font-sans, Archivo, system-ui, sans-serif); color: var(--color-ink, #ece8df); }"
+    },
+    {
+      "name": "Day Panel Button",
+      "kind": "button",
+      "refersTo": "day-panel-button",
+      "description": "Square 36px previous, next and close buttons in the day detail, 44px on phones; hover turns border and glyph Cinnabar.",
+      "html": "<div class=\"ds-day-buttons\"><button type=\"button\" class=\"ds-day-btn\" aria-label=\"Previous day\">‹</button><button type=\"button\" class=\"ds-day-btn\" aria-label=\"Next day\">›</button><button type=\"button\" class=\"ds-day-btn ds-day-btn-close\" aria-label=\"Close\">✕</button></div>",
+      "css": ".ds-day-buttons { display: flex; } .ds-day-btn { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -1px; padding: 0; border: 1px solid var(--color-line-strong, #3b3a35); border-radius: 0; background: transparent; color: var(--color-dim, #aaa59b); font: 400 0.96875rem/1 var(--font-sans, Archivo, system-ui, sans-serif); cursor: pointer; } .ds-day-btn-close { margin-left: 8px; } .ds-day-btn:hover { position: relative; border-color: var(--color-accent, #ff5a2e); color: var(--color-accent, #ff5a2e); } .ds-day-btn:focus-visible { position: relative; outline: 2px solid var(--color-accent, #ff5a2e); outline-offset: 2px; } .ds-day-btn:disabled { pointer-events: none; opacity: 0.4; } @media (width < 35rem) { .ds-day-btn { width: 44px; height: 44px; } .ds-day-btn-close { margin-left: 6px; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The contribution grid",
+    "overview": "The home page opens on GitHub and GitLab contributions since 2021, one square per day and one row per year, with the job Igor held above each stretch of weeks. That grid sets the rules for the rest of the site: the record of work is the design, colour encodes quantity, and type labels what the data cannot say by itself. The product facts, the job lists, the stack, the tools and the posts are lists and tables set on the same near-black page with thin rules between rows.\n\nThe site is dense the way a kept log is dense: many rows, little chrome, few boxes. One accent colour, cinnabar, marks the mark, the busy days, the numbers, the current page and the links. Two things move: the sticky header, which shrinks as the page scrolls and draws a hand-drawn line under itself as reading progress, through CSS scroll timelines; and the day detail on the home page, the only client script (ADR 0002).\n\nThis is a refinement-stage system. Igor approved the look in mockups on 2026-11-25 and likes its overall feel; the work now is removing what reads as filler or template.",
+    "keyCharacteristics": [
+      "Near-black background, warm off-white text, one cinnabar accent.",
+      "Martian Mono, condensed and extra bold, for headings; Martian Mono at 80% width for numbers and dates; Archivo for everything people read.",
+      "Square corners everywhere except the 2px contribution cells, which are square too on phones.",
+      "Thin rules instead of cards; a 2px off-white rule marks each section.",
+      "A hand-drawn cinnabar stroke under links and the current page.",
+      "One column, 48rem wide, with a 16px gutter on phones and 28px from 35rem up."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Cinnabar is the only hue in the interface. The other hues on the site are inside code highlighting and the rigtch.fm screenshots.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heat Means Count Rule",
+        "body": "The level colours appear where they encode a number of contributions or commits.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono For Data Rule",
+        "body": "Martian Mono sets headings, numbers, dates and code. Sentences are set in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tracking Rule",
+        "body": "Headings run at -0.045em (-0.04em in post prose), figures at -0.03em, body text at the font's default.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "No `box-shadow`, no blur, no glass. Something that needs to stand apart gets a border or a rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use only the tokens in `src/styles/global.css`; when a value is missing, add a token named by its role.",
+      "Do keep every corner square, except the 2px contribution cell from 35rem up.",
+      "Do separate rows with 1px Line rules and mark sections with a 2px Ink rule.",
+      "Do set every number and date in Martian Mono with tabular figures.",
+      "Do mark links with the hand-drawn cinnabar stroke. Every link, button and disclosure gets the square 2px cinnabar focus outline with 2px offset from the base layer of `global.css`; contribution days keep theirs at 1px offset.",
+      "Do keep text at Faint (#7f7a70) or lighter on #0a0a0b.",
+      "Do keep each contribution day its own element with its count and date, so the tooltip and the day detail keep working."
+    ],
+    "donts": [
+      "Don't add a theme switch or a light theme.",
+      "Don't add client JavaScript beyond the day detail without a decision record like ADR 0002.",
+      "Don't add shadows, gradients, glass, rounded boxes or a second accent colour.",
+      "Don't use em dashes or en dashes in any copy."
+    ]
+  }
+}

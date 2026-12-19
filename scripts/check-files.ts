@@ -3,6 +3,8 @@ import { lstatSync, readFileSync } from 'node:fs'
 
 /** Code points, because oxfmt turns `\u` escapes into the characters this script bans. */
 const DASHES = [String.fromCodePoint(0x20_13), String.fromCodePoint(0x20_14)]
+/** Vendored upstream skill pinned by skills-lock.json, so its text is not ours to rewrite. */
+const VENDORED_SKILL_PREFIX = '.agents/skills/impeccable/'
 const COMPONENT_PATH_PATTERN =
 	/^src\/modules\/[a-z0-9]+(?:-[a-z0-9]+)*\/presentation\/(?:[a-z0-9-]+\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.astro$/u
 const ROUTE_PREFIX = 'src/pages/'
@@ -30,6 +32,8 @@ function isRegularFile(path: string) {
 }
 
 function findDashes(path: string) {
+	if (path.startsWith(VENDORED_SKILL_PREFIX)) return []
+
 	const content = readFileSync(path)
 
 	if (content.includes(0)) return []

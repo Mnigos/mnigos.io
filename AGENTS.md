@@ -1,6 +1,6 @@
 # mnigos.io agent rules
 
-Igor Makowski's personal site and blog: a static Astro 7 site with MDX posts, Tailwind 4 and Bun, one package at the repository root; oxlint and oxfmt through Ultracite, Vitest for unit tests. Map: `ARCHITECTURE.md`. Decisions: `docs/decisions`. Design context for UI work: `PRODUCT.md` (who the site is for) and `DESIGN.md` (the approved look), read by the impeccable skill. Repo skills live in `.agents/skills/` (see Skills).
+Igor Makowski's personal site and blog: a static Astro 7 site with MDX posts, Tailwind 4 and Bun, one package at the repository root; oxlint and oxfmt through Ultracite, Vitest for unit tests. Map: `ARCHITECTURE.md`. Decisions: `docs/decisions`. Design context for UI work: `PRODUCT.md` (who the site is for), `DESIGN.md` (the approved look) and `.impeccable/design.json` (its machine-readable sidecar: tonal ramps, motion, breakpoints and component snippets), read by the impeccable skill. Repo skills live in `.agents/skills/` (see Skills).
 
 ## Must
 
@@ -103,7 +103,7 @@ Never use em dashes or en dashes anywhere in this repository, including code, co
 
 ## Skills
 
-Repo skills in `.agents/skills/`, linked into `.claude/skills` and `.codex/skills`: `pull-request` (opening a PR), `pr-risk` (risk labels on PRs), `adr-authoring` (`docs/decisions`), `domain-model` (modules and layers). `impeccable` (UI and design work, reads `PRODUCT.md` and `DESIGN.md`) is third-party: `bun run skills:install` restores it from `skills-lock.json`, and it stays out of git, lint and typecheck.
+Repo skills in `.agents/skills/`, linked into `.claude/skills` and `.codex/skills`: `pull-request` (opening a PR), `pr-risk` (risk labels on PRs), `adr-authoring` (`docs/decisions`), `domain-model` (modules and layers). `impeccable` (UI and design work, reads `PRODUCT.md`, `DESIGN.md` and `.impeccable/design.json`) is third-party: it is committed under `.agents/skills/impeccable/` at the version pinned by `skills-lock.json`, `bun run skills:install` restores or updates it, and it stays out of lint, formatting, typecheck and the dash check. Never edit its files by hand.
 
 ## Astro
 

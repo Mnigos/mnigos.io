@@ -82,6 +82,25 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
+	test('passes a tracked impeccable skill file containing both dashes', () => {
+		writeFixture('.agents/skills/impeccable/SKILL.md', `${emDash}\n${enDash}\n`)
+
+		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
+	})
+
+	test.each([
+		'.agents/skills/pull-request/SKILL.md',
+		'.agents/skills/impeccable-other/SKILL.md',
+	])('rejects both dashes in the tracked skill file %s', path => {
+		writeFixture(path, `${emDash}\n${enDash}\n`)
+
+		expect(runCheck()).toStrictEqual({
+			status: 1,
+			stdout: '',
+			stderr: `${path}:1: em dash or en dash\n${path}:2: em dash or en dash\n`,
+		})
+	})
+
 	test('skips a binary file containing the dash bytes and a NUL', () => {
 		writeFixture('image.bin', Buffer.from(`${emDash}\0${enDash}`))
 

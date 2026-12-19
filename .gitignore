@@ -28,7 +28,9 @@ pnpm-debug.log*
 # design mockups and content drafts, local only
 mockups/
 
-# third-party agent skills, restored from skills-lock.json with `bun run skills:install`
-.agents/skills/impeccable/
-# impeccable settings for one machine only
+# impeccable runtime files and settings for one machine only
 .impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
