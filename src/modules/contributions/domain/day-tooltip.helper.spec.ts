@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import type { DayTooltipCopy } from './contribution.types'
 import {
 	fillTemplate,
@@ -14,7 +13,7 @@ const copy: DayTooltipCopy = {
 }
 
 describe('getDayTooltip', () => {
-	it.each([
+	test.each([
 		['2026-01-01', 'Thu, 1 Jan 2026'],
 		['2026-02-01', 'Sun, 1 Feb 2026'],
 		['2026-03-01', 'Sun, 1 Mar 2026'],
@@ -36,7 +35,7 @@ describe('getDayTooltip', () => {
 		).toBe(expected)
 	})
 
-	it.each([
+	test.each([
 		{ count: 0, expected: 'No contributions' },
 		{ count: 1, expected: '1 contribution' },
 		{ count: 2, expected: '2 contributions' },
@@ -49,7 +48,7 @@ describe('getDayTooltip', () => {
 		).toBe(expected)
 	})
 
-	it.each([
+	test.each([
 		{ count: 2, gitLabCount: 1, expected: 'GitHub 1 · GitLab 1' },
 		{ count: 60, gitLabCount: 47, expected: 'GitHub 13 · GitLab 47' },
 		{ count: 6912, gitLabCount: 5678, expected: 'GitHub 1,234 · GitLab 5,678' },
@@ -65,7 +64,7 @@ describe('getDayTooltip', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		{ count: 0, gitLabCount: undefined },
 		{ count: 0, gitLabCount: 0 },
 		{ count: 1, gitLabCount: undefined },
@@ -86,7 +85,7 @@ describe('getDayTooltip', () => {
 })
 
 describe('fillTemplate', () => {
-	it('replaces every known placeholder with grouped numbers while preserving missing placeholders', () => {
+	test('replaces every known placeholder with grouped numbers while preserving missing placeholders', () => {
 		expect(
 			fillTemplate('{n} + {n}, GitHub {github}, GitLab {gitlab}, {missing}', {
 				n: 1234,
@@ -96,13 +95,13 @@ describe('fillTemplate', () => {
 		).toBe('1,234 + 1,234, GitHub 0, GitLab 56,789, {missing}')
 	})
 
-	it('preserves plain text when no values are supplied', () => {
+	test('preserves plain text when no values are supplied', () => {
 		expect(fillTemplate('No contributions', {})).toBe('No contributions')
 	})
 })
 
 describe('formatShortDate', () => {
-	it.each([
+	test.each([
 		['2026-11-24', '2026-11-30', '24 Nov'],
 		['2025-11-24', '2026-11-30', '24 Nov 2025'],
 		['2024-02-29', '2024-03-01', '29 Feb'],

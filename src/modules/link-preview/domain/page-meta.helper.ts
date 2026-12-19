@@ -15,6 +15,7 @@ export type MetaTag =
 	| { name: string; content: string }
 	| { property: string; content: string }
 
+/** The canonical link and the Open Graph and X meta tags of a page. */
 export function getPageMeta({
 	site,
 	pathname,

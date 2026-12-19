@@ -21,7 +21,7 @@ The site started as an Astro skeleton with pages, a layout and the post query mi
 - A file's role and allowed folder are readable from its name, and `bun run check` fails on drift instead of review catching it.
 - oxlint covers `.astro` files only in part: it lints the frontmatter and `<script>` tags but not template expressions, type-aware rules do not run on `.astro` at all, and oxfmt does not format `.astro`. `astro check` stays the only type check for templates.
 - oxlint skips an `.astro` file without frontmatter entirely, so `.astro` names and folders are checked in `scripts/check-files.ts` instead of the lint plugin. The script reads `git ls-files`, so a new component is checked once it is added to git.
-- Domain purity (no Astro imports, no I/O in `domain/`) is a convention that review checks; no lint rule enforces it yet.
+- Layer direction is lint-enforced since MNG-42: `mnigos/layer-direction` keeps `domain/` free of Astro, Node, GitHub, rendering and env packages and of every other layer, keeps `content/` away from `infrastructure/` and `presentation/`, and keeps `infrastructure/` away from `presentation/`. It reads relative imports only, which is all the site uses, and specs are exempt so they can import content fixtures.
 - Renaming a role or a layer means updating `tooling/oxlint-plugin/helpers/file-role.helper.mts`, `scripts/check-files.ts` and `AGENTS.md` together.
 
 ## Related

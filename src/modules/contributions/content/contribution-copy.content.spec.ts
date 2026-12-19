@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest'
 import { fillTemplate } from '../domain/day-tooltip.helper'
 import { CONTRIBUTION_COPY, DAY_PANEL_COPY } from './contribution-copy.content'
 
 describe('CONTRIBUTION_COPY', () => {
-	it('keeps exactly the four approved tooltip strings', () => {
+	test('keeps exactly the four approved tooltip strings', () => {
 		expect(CONTRIBUTION_COPY).toStrictEqual({
 			contributionsOne: '{n} contribution',
 			contributionsMany: '{n} contributions',
@@ -14,7 +13,7 @@ describe('CONTRIBUTION_COPY', () => {
 })
 
 describe('DAY_PANEL_COPY', () => {
-	it.each([
+	test.each([
 		['detailTotal', 'contribution', 'contributions'],
 		['pullRequests', 'pull request', 'pull requests'],
 		['commits', 'commit', 'commits'],
@@ -33,7 +32,7 @@ describe('DAY_PANEL_COPY', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		['pushes', 'push', 'pushes'],
 		['mergeRequestsOpened', 'merge request opened', 'merge requests opened'],
 		['mergeRequestsMerged', 'merge request merged', 'merge requests merged'],
@@ -54,7 +53,7 @@ describe('DAY_PANEL_COPY', () => {
 		}
 	)
 
-	it('separates counts with a spaced middle dot', () => {
+	test('separates counts with a spaced middle dot', () => {
 		expect(DAY_PANEL_COPY.countSeparator).toBe(' · ')
 	})
 })

@@ -22,6 +22,7 @@ export function getRoleAt({ roles }: Job, month: Month) {
 	return roles.find(({ start }) => start <= month)?.title
 }
 
+/** A month range such as `03.2024 to now`. */
 export function formatRange(start: Month, end?: Month) {
 	return `${formatMonth(start)} to ${end ? formatMonth(end) : 'now'}`
 }

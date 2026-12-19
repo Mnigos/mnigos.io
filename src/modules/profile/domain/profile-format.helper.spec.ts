@@ -1,4 +1,3 @@
-import { describe, expect, test } from 'vitest'
 import { formatFactValue, formatMonth } from './profile-format.helper'
 
 describe('formatFactValue', () => {

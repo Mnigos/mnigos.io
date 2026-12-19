@@ -18,6 +18,7 @@ export const GITLAB_KIND_COLUMNS = {
 	other: 9,
 } as const satisfies Record<GitLabKind, number>
 
+/** The number of GitLab events of the kinds the calendar counts. */
 export function getGitLabContributionCount(events: GitLabEventCounts) {
 	return Object.values(GITLAB_KIND_COLUMNS).reduce<number>(
 		(sum, column) => sum + (events[column] ?? 0),

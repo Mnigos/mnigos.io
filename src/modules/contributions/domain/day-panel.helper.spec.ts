@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import type { ContributionYear } from './contribution.types'
 import type { RepositoryDay } from './day-detail.schemas'
 import { type DayPanelSources, getDayPanels } from './day-panel.helper'
@@ -43,7 +42,7 @@ function makeYear(counts: number[], gitLabCounts?: number[]): ContributionYear {
 }
 
 describe('getDayPanels', () => {
-	it('orders public repositories by all five counts, then by name for ties', () => {
+	test('orders public repositories by all five counts, then by name for ties', () => {
 		const sources = makeSources({
 			days: {
 				'2026-01-01': {
@@ -81,7 +80,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('nests only same-day commits under their opened pull request and keeps loose commits last', () => {
+	test('nests only same-day commits under their opened pull request and keeps loose commits last', () => {
 		const sources = makeSources({
 			days: {
 				'2026-01-01': {
@@ -125,7 +124,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('resolves other-day pull requests across years and scopes their number to the repository', () => {
+	test('resolves other-day pull requests across years and scopes their number to the repository', () => {
 		const sources = makeSources({
 			days: {
 				'2025-12-24': { alpha: makeDay({ pullRequests: [[7, 'Last year']] }) },
@@ -175,7 +174,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('uses calendar-aligned public counts and all four rigtch maps for the private residual, excluding GitLab', () => {
+	test('uses calendar-aligned public counts and all four rigtch maps for the private residual, excluding GitLab', () => {
 		const sources = makeSources({
 			days: {
 				'2026-01-01': {
@@ -199,7 +198,7 @@ describe('getDayPanels', () => {
 		expect(sources).toStrictEqual(original)
 	})
 
-	it('shows public and GitLab detail but hides both private lines when the parts exceed the calendar', () => {
+	test('shows public and GitLab detail but hides both private lines when the parts exceed the calendar', () => {
 		const sources = makeSources({
 			days: { '2026-01-01': { alpha: makeDay({ counts: [3, 0, 0, 0, 0] }) } },
 			rigtchFmCommits: [{ '2026-01-01': 2 }],
@@ -222,7 +221,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('keeps an exact zero residual valid and omits zero private and rigtch lines', () => {
+	test('keeps an exact zero residual valid and omits zero private and rigtch lines', () => {
 		expect(getDayPanels(makeYear([1]), makeSources())).toStrictEqual({
 			'2026-01-01': { repositories: [], otherPrivate: 1 },
 		})
@@ -239,7 +238,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('keeps only non-zero counted GitLab kinds on a GitLab-only day', () => {
+	test('keeps only non-zero counted GitLab kinds on a GitLab-only day', () => {
 		const sources = makeSources({
 			gitLabDays: {
 				'2026-01-01': [2, 101, 3, 5, 7, 11, 13, 17, 103, 19],
@@ -265,7 +264,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		{
 			label: 'commits and branch deletions only',
 			events: [0, 101, 0, 0, 0, 0, 0, 0, 103, 0],
@@ -279,7 +278,7 @@ describe('getDayPanels', () => {
 		})
 	})
 
-	it('omits empty days and retains public detail even when its calendar count is zero', () => {
+	test('omits empty days and retains public detail even when its calendar count is zero', () => {
 		expect(getDayPanels(makeYear([0, 0]), makeSources())).toStrictEqual({})
 		expect(
 			getDayPanels(
@@ -297,7 +296,7 @@ describe('getDayPanels', () => {
 		).toStrictEqual([[oid, 'A listed commit outside the counted day']])
 	})
 
-	it('returns only the requested year and preserves leap-day and December dates', () => {
+	test('returns only the requested year and preserves leap-day and December dates', () => {
 		const sources = makeSources({
 			days: {
 				'2023-12-31': { alpha: makeDay() },

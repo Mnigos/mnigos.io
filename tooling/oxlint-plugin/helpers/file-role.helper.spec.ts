@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import {
 	getModulePath,
 	getRoleSuffix,
@@ -11,7 +10,7 @@ import {
 } from './file-role.helper.mts'
 
 describe('toFilePath', () => {
-	it.each([
+	test.each([
 		'/repo/src/modules/blog/domain/post.helper.ts',
 		String.raw`\repo\src\modules\blog\domain\post.helper.ts`,
 	])('normalizes %s', filename => {
@@ -21,7 +20,7 @@ describe('toFilePath', () => {
 		})
 	})
 
-	it('preserves a Windows drive and normalizes its separators', () => {
+	test('preserves a Windows drive and normalizes its separators', () => {
 		expect(toFilePath(String.raw`C:\repo\src\pages\index.ts`)).toStrictEqual({
 			path: 'C:/repo/src/pages/index.ts',
 			basename: 'index.ts',
@@ -30,7 +29,7 @@ describe('toFilePath', () => {
 })
 
 describe('hasSegment', () => {
-	it.each([
+	test.each([
 		['src/pages/index.ts', 'src/pages', true],
 		['/repo/src/pages/blog/index.ts', 'src/pages', true],
 		['/repo/src/modules/blog/domain/post.helper.ts', 'domain', true],
@@ -46,7 +45,7 @@ describe('hasSegment', () => {
 })
 
 describe('getRoleSuffixes and getRoleSuffix', () => {
-	it('keeps the naming table closed', () => {
+	test('keeps the naming table closed', () => {
 		expect(ROLE_SUFFIXES).toStrictEqual([
 			'client',
 			'config',
@@ -68,16 +67,19 @@ describe('getRoleSuffixes and getRoleSuffix', () => {
 		])
 	})
 
-	it.each(ROLE_SUFFIXES)('accepts the %s role with and without .spec', role => {
-		for (const filename of [`post.${role}.ts`, `post.${role}.spec.ts`]) {
-			const file = toFilePath(filename)
+	test.each(ROLE_SUFFIXES)(
+		'accepts the %s role with and without .spec',
+		role => {
+			for (const filename of [`post.${role}.ts`, `post.${role}.spec.ts`]) {
+				const file = toFilePath(filename)
 
-			expect(getRoleSuffixes(file)).toStrictEqual([role])
-			expect(getRoleSuffix(file)).toBe(role)
+				expect(getRoleSuffixes(file)).toStrictEqual([role])
+				expect(getRoleSuffix(file)).toBe(role)
+			}
 		}
-	})
+	)
 
-	it.each([
+	test.each([
 		['github.client.types.ts', ['client', 'types']],
 		['github.client.types.spec.ts', ['client', 'types']],
 		['contribution-grid.helper.spec.ts', ['helper']],
@@ -93,7 +95,7 @@ describe('getRoleSuffixes and getRoleSuffix', () => {
 		expect(getRoleSuffix(file)).toBe(roles.at(-1))
 	})
 
-	it.each([
+	test.each([
 		'PostSort.helper.ts',
 		'post_sort.helper.ts',
 		'post.widget.ts',
@@ -113,7 +115,7 @@ describe('getRoleSuffixes and getRoleSuffix', () => {
 })
 
 describe('getModulePath', () => {
-	it.each([
+	test.each([
 		[
 			'src/modules/blog/domain/post.helper.ts',
 			{ module: 'blog', folder: 'domain' },
@@ -141,7 +143,7 @@ describe('getModulePath', () => {
 })
 
 describe('isModuleLayer', () => {
-	it('accepts exactly the documented layers', () => {
+	test('accepts exactly the documented layers', () => {
 		expect(MODULE_LAYERS).toStrictEqual([
 			'domain',
 			'infrastructure',
@@ -151,7 +153,7 @@ describe('isModuleLayer', () => {
 		for (const layer of MODULE_LAYERS) expect(isModuleLayer(layer)).toBe(true)
 	})
 
-	it.each([undefined, '', 'lib', 'application', 'Domain'])(
+	test.each([undefined, '', 'lib', 'application', 'Domain'])(
 		'rejects %s',
 		folder => {
 			expect(isModuleLayer(folder)).toBe(false)

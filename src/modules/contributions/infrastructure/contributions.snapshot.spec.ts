@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest'
 import { getDaysInYear } from '../domain/iso-date.helper'
 import snapshot from './contributions.snapshot.json'
 
 describe('contributions snapshot', () => {
-	it('contains every year from 2021 through its generation year exactly once', () => {
+	test('contains every year from 2021 through its generation year exactly once', () => {
 		const lastYear = new Date(snapshot.generatedAt).getUTCFullYear()
 
 		expect(snapshot.years.map(({ year }) => year)).toEqual(
@@ -11,13 +10,13 @@ describe('contributions snapshot', () => {
 		)
 	})
 
-	it('records a valid UTC generation timestamp', () => {
+	test('records a valid UTC generation timestamp', () => {
 		expect(new Date(snapshot.generatedAt).toISOString()).toBe(
 			snapshot.generatedAt
 		)
 	})
 
-	it.each(snapshot.years)(
+	test.each(snapshot.years)(
 		'stores a full calendar and a matching total for $year',
 		({ year, total, counts }) => {
 			expect(counts).toHaveLength(getDaysInYear(year))

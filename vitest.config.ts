@@ -3,6 +3,10 @@ import { getViteConfig } from 'astro/config'
 
 export default getViteConfig({
 	test: {
-		include: ['src/**/*.spec.ts', '{tooling,scripts}/**/*.spec.ts'],
+		globals: true,
+		include: [
+			'src/**/*.spec.ts',
+			'{tooling,scripts,.github/scripts}/**/*.spec.ts',
+		],
 	},
 })

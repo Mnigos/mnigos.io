@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import {
 	addDays,
 	getDayOfYear,
@@ -7,7 +6,7 @@ import {
 } from './iso-date.helper'
 
 describe('addDays', () => {
-	it.each([
+	test.each([
 		['2025-01-01', 0, '2025-01-01'],
 		['2025-01-31', 1, '2025-02-01'],
 		['2024-02-28', 1, '2024-02-29'],
@@ -23,7 +22,7 @@ describe('addDays', () => {
 })
 
 describe('getDayOfYear', () => {
-	it.each([
+	test.each([
 		['2025-01-01', 0],
 		['2024-02-29', 59],
 		['2024-03-01', 60],
@@ -36,7 +35,7 @@ describe('getDayOfYear', () => {
 })
 
 describe('getDaysInYear', () => {
-	it.each([
+	test.each([
 		[2023, 365],
 		[2024, 366],
 		[2000, 366],
@@ -47,7 +46,7 @@ describe('getDaysInYear', () => {
 })
 
 describe('getWarsawDate', () => {
-	it.each([
+	test.each([
 		['2026-01-15T22:59:59Z', '2026-01-15'],
 		['2026-01-15T23:00:00Z', '2026-01-16'],
 		['2026-07-15T21:59:59Z', '2026-07-15'],

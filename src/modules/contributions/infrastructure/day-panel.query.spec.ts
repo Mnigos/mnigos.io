@@ -1,4 +1,3 @@
-import { describe, expect, it, vi } from 'vitest'
 import { loadDayPanelSources } from './day-panel.query'
 
 vi.mock('./day-details-2021.snapshot.json', () => ({
@@ -58,7 +57,7 @@ vi.mock('./rigtch-fm-pulls.snapshot.json', () => ({
 }))
 
 describe('loadDayPanelSources', () => {
-	it('combines public detail across years and keeps each of the four rigtch maps in its own count source', () => {
+	test('combines public detail across years and keeps each of the four rigtch maps in its own count source', () => {
 		expect(loadDayPanelSources()).toStrictEqual({
 			names: { alpha: 'fixture/alpha', beta: 'fixture/beta' },
 			days: {

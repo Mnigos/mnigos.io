@@ -53,6 +53,7 @@ export function fillTemplate(
 	})
 }
 
+/** The tooltip lines for one day cell, with the GitHub and GitLab split when the day has both. */
 export function getDayTooltip(
 	{ date, count, gitLabCount = 0 }: ContributionDayCell,
 	copy: DayTooltipCopy

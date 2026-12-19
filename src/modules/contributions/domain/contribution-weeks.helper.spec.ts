@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import {
 	getWeekCount,
 	getWeekOfYear,
@@ -8,7 +7,7 @@ import {
 import type { ContributionYear } from './contribution.types'
 
 describe('getWeekOfYear', () => {
-	it.each([
+	test.each([
 		['2023-01-01', 0],
 		['2023-01-07', 0],
 		['2023-01-08', 1],
@@ -30,7 +29,7 @@ describe('getWeekOfYear', () => {
 })
 
 describe('getWeekCount', () => {
-	it.each([
+	test.each([
 		[2021, 53],
 		[2022, 53],
 		[2023, 53],
@@ -43,13 +42,13 @@ describe('getWeekCount', () => {
 })
 
 describe('splitYearIntoSegments', () => {
-	it('covers a year without boundaries in one segment', () => {
+	test('covers a year without boundaries in one segment', () => {
 		expect(splitYearIntoSegments(2023, [])).toEqual([
 			{ start: '2023-01-01', fromWeek: 0, toWeek: 53 },
 		])
 	})
 
-	it.each([
+	test.each([
 		{
 			year: 2021,
 			boundaries: ['2021-08-01'],
@@ -99,7 +98,7 @@ describe('splitYearIntoSegments', () => {
 })
 
 describe('getYearWeeks', () => {
-	it('carries each GitLab count onto the matching day through leap day and Dec 31', () => {
+	test('carries each GitLab count onto the matching day through leap day and Dec 31', () => {
 		const counts = Array.from({ length: 366 }, () => 5)
 		const gitLabCounts = Array.from({ length: 366 }, () => 0)
 		gitLabCounts[0] = 1
@@ -127,7 +126,7 @@ describe('getYearWeeks', () => {
 		)
 	})
 
-	it('keeps GitLab counts off future and outside cells', () => {
+	test('keeps GitLab counts off future and outside cells', () => {
 		const counts = Array.from({ length: 365 }, () => 5)
 		const gitLabCounts = Array.from({ length: 365 }, () => 3)
 		const cells = getYearWeeks(
@@ -150,7 +149,7 @@ describe('getYearWeeks', () => {
 		)
 	})
 
-	it.each([
+	test.each([
 		{ year: 2021, days: 365, leading: 5, trailing: 1, columns: 53 },
 		{ year: 2022, days: 365, leading: 6, trailing: 0, columns: 53 },
 		{ year: 2023, days: 365, leading: 0, trailing: 6, columns: 53 },
@@ -187,7 +186,7 @@ describe('getYearWeeks', () => {
 		}
 	)
 
-	it('keeps today as a day and hides later counts as future cells', () => {
+	test('keeps today as a day and hides later counts as future cells', () => {
 		const counts = Array.from({ length: 365 }, () => 0)
 		counts[0] = 5
 		counts[1] = 81
@@ -211,7 +210,7 @@ describe('getYearWeeks', () => {
 		)
 	})
 
-	it('places leap day and Dec 31 on their UTC weekdays', () => {
+	test('places leap day and Dec 31 on their UTC weekdays', () => {
 		const counts = Array.from({ length: 366 }, () => 0)
 		counts[59] = 13
 		counts[365] = 31
@@ -232,7 +231,7 @@ describe('getYearWeeks', () => {
 		})
 	})
 
-	it('marks the whole year future when today is before Jan 1', () => {
+	test('marks the whole year future when today is before Jan 1', () => {
 		const cells = getYearWeeks(
 			{ year: 2024, total: 0, counts: Array.from({ length: 366 }, () => 0) },
 			'2023-12-31'

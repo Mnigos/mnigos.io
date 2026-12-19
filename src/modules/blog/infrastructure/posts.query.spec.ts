@@ -1,5 +1,4 @@
 import type { CollectionEntry } from 'astro:content'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getPostPaths, getPublishedPosts } from './posts.query'
 
 type BlogFilter = (post: CollectionEntry<'blog'>) => boolean
@@ -8,11 +7,13 @@ type BlogCollectionReader = (
 	filter?: BlogFilter
 ) => Promise<CollectionEntry<'blog'>[]>
 
-const { getCollectionMock } = vi.hoisted(() => ({
-	getCollectionMock: vi.fn<BlogCollectionReader>(),
-}))
+const getCollectionMock = vi.fn<BlogCollectionReader>()
 
-vi.mock('astro:content', () => ({ getCollection: getCollectionMock }))
+// The factory reads the mock only when the query calls it, after this module has run.
+vi.mock('astro:content', () => ({
+	getCollection: async (...args: Parameters<BlogCollectionReader>) =>
+		await getCollectionMock(...args),
+}))
 
 function makePost(draft: boolean): CollectionEntry<'blog'> {
 	return {
@@ -31,7 +32,7 @@ function makePost(draft: boolean): CollectionEntry<'blog'> {
 afterEach(() => vi.resetAllMocks())
 
 describe('published blog routes', () => {
-	it('filters drafts before supplying posts to page and image callers', async () => {
+	test('filters drafts before supplying posts to page and image callers', async () => {
 		const published = makePost(false)
 		getCollectionMock.mockImplementation(async (_collection, filter) =>
 			[published, makePost(true)].filter(post => filter?.(post) ?? true)
@@ -46,7 +47,7 @@ describe('published blog routes', () => {
 		expect(filter?.(makePost(true))).toBe(false)
 	})
 
-	it('uses the same draft filter when generating post pages', async () => {
+	test('uses the same draft filter when generating post pages', async () => {
 		const published = makePost(false)
 		getCollectionMock.mockImplementation(async (_collection, filter) =>
 			[published, makePost(true)].filter(post => filter?.(post) ?? true)

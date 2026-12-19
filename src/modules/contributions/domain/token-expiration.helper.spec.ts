@@ -1,10 +1,9 @@
-import { describe, expect, it } from 'vitest'
 import { describeTokenExpiration } from './token-expiration.helper'
 
 const now = new Date('2026-12-01T00:00:00.000Z')
 
 describe('describeTokenExpiration', () => {
-	it.each([
+	test.each([
 		{
 			expiration: undefined,
 			message: 'RIGTCH_REPO_TOKEN never expires',
@@ -36,7 +35,7 @@ describe('describeTokenExpiration', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		{ expiration: '2026-12-14 00:00:00 UTC', days: 13, warn: true },
 		{ expiration: '2026-12-15 00:00:00 UTC', days: 14, warn: false },
 		{ expiration: '2026-12-16 00:00:00 UTC', days: 15, warn: false },
@@ -60,7 +59,7 @@ describe('describeTokenExpiration', () => {
 		}
 	)
 
-	it('does not warn for an absent expiration header', () => {
+	test('does not warn for an absent expiration header', () => {
 		expect(
 			describeTokenExpiration('GH_CONTRIBUTIONS_TOKEN', undefined, now)
 		).toEqual({
@@ -69,7 +68,7 @@ describe('describeTokenExpiration', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		'',
 		'not-a-date',
 		'2026-13-25 00:00:00 UTC',

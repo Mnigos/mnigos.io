@@ -1,4 +1,3 @@
-import { assert, describe, expect, test } from 'vitest'
 import { PROFILE } from './profile.content'
 
 function* stringsIn(value: unknown): Generator<string> {

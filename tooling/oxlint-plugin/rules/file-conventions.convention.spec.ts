@@ -1,32 +1,5 @@
-import { spawnSync } from 'node:child_process'
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { z } from 'astro/zod'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { runOxlintFixture } from '../helpers/oxlint-runner.helper.mts'
 
-interface LintOptions {
-	filename: string
-	rules: string[]
-	code?: string
-	fix?: boolean
-}
-
-const plugin = fileURLToPath(new URL('../mnigos.plugin.mts', import.meta.url))
-const executable = fileURLToPath(
-	new URL('../../../node_modules/oxlint/bin/oxlint', import.meta.url)
-)
-const lintOutputSchema = z.object({
-	diagnostics: z.array(z.object({ code: z.string(), message: z.string() })),
-	number_of_files: z.number(),
-})
 const siblingPaths = [
 	'src/modules/contributions/infrastructure/github.client.ts',
 	'src/modules/contributions/infrastructure/github.client.types.ts',
@@ -45,69 +18,9 @@ const boundRoles = [
 	['content', 'content'],
 	['handler', 'presentation'],
 ] as const
-let directory: string
-
-/** RuleTester rejects Bun, so these fixtures exercise the installed CLI and real plugin. */
-function lint({
-	filename,
-	rules,
-	code = filename.endsWith('.astro')
-		? '---\nexport {}\n---\n<p />'
-		: 'export {}',
-	fix = false,
-}: LintOptions) {
-	const path = join(directory, filename)
-	const config = join(directory, '.oxlintrc.json')
-
-	mkdirSync(dirname(path), { recursive: true })
-	writeFileSync(path, code)
-	writeFileSync(
-		config,
-		JSON.stringify({
-			categories: { correctness: 'off' },
-			jsPlugins: [plugin],
-			rules: Object.fromEntries(rules.map(rule => [`mnigos/${rule}`, 'error'])),
-		})
-	)
-	const { status, stdout, stderr, error } = spawnSync(
-		'bun',
-		[
-			executable,
-			'--config',
-			config,
-			'--format',
-			'json',
-			'--threads',
-			'1',
-			...(fix ? ['--fix'] : []),
-			filename,
-		],
-		{ cwd: directory, encoding: 'utf-8' }
-	)
-
-	if (error) throw error
-
-	expect(stderr).toBe('')
-	const output = lintOutputSchema.parse(JSON.parse(stdout))
-
-	expect(output.number_of_files).toBe(1)
-	return {
-		status,
-		diagnostics: output.diagnostics,
-		code: readFileSync(path, 'utf-8'),
-	}
-}
-
-beforeEach(() => {
-	directory = mkdtempSync(join(tmpdir(), 'MNG-17-oxlint-'))
-})
-
-afterEach(() => {
-	rmSync(directory, { recursive: true, force: true })
-})
 
 describe('file-role-suffix', () => {
-	it.each([
+	test.each([
 		...siblingPaths,
 		'src/modules/blog/domain/post.helper.ts',
 		'src/modules/blog/domain/post.helper.spec.ts',
@@ -119,13 +32,13 @@ describe('file-role-suffix', () => {
 		'src/modules/blog/presentation/post-page.astro',
 		'src/layouts/Legacy.astro',
 	])('accepts %s', filename => {
-		const result = lint({ filename, rules: ['file-role-suffix'] })
+		const result = runOxlintFixture({ filename, rules: ['file-role-suffix'] })
 
 		expect(result.status).toBe(0)
 		expect(result.diagnostics).toStrictEqual([])
 	})
 
-	it.each([
+	test.each([
 		'src/modules/blog/domain/post.ts',
 		'src/modules/blog/domain/post-sort.ts',
 		'src/modules/blog/domain/PostSort.helper.ts',
@@ -135,7 +48,7 @@ describe('file-role-suffix', () => {
 		'src/modules/blog/domain/post.helper.spec.spec.ts',
 		'src/pages-other/index.ts',
 	])('rejects %s', filename => {
-		const result = lint({ filename, rules: ['file-role-suffix'] })
+		const result = runOxlintFixture({ filename, rules: ['file-role-suffix'] })
 
 		expect(result.status).toBe(1)
 		expect(result.diagnostics).toHaveLength(1)
@@ -147,10 +60,10 @@ describe('file-role-suffix', () => {
 })
 
 describe('file-role-folder', () => {
-	it.each(boundRoles)(
+	test.each(boundRoles)(
 		'keeps %s files in %s, including nested specs',
 		(role, layer) => {
-			const result = lint({
+			const result = runOxlintFixture({
 				filename: `src/modules/blog/${layer}/nested/post.${role}.spec.ts`,
 				rules: ['file-role-folder'],
 			})
@@ -160,8 +73,8 @@ describe('file-role-folder', () => {
 		}
 	)
 
-	it.each(boundRoles)('rejects %s files in domain', (role, layer) => {
-		const result = lint({
+	test.each(boundRoles)('rejects %s files in domain', (role, layer) => {
+		const result = runOxlintFixture({
 			filename: `src/modules/blog/domain/post.${role}.ts`,
 			rules: ['file-role-folder'],
 		})
@@ -174,8 +87,8 @@ describe('file-role-folder', () => {
 		})
 	})
 
-	it.each(boundRoles)('rejects %s files outside modules', (role, layer) => {
-		const result = lint({
+	test.each(boundRoles)('rejects %s files outside modules', (role, layer) => {
+		const result = runOxlintFixture({
 			filename: `src/post.${role}.ts`,
 			rules: ['file-role-folder'],
 		})
@@ -187,13 +100,13 @@ describe('file-role-folder', () => {
 		)
 	})
 
-	it.each([
+	test.each([
 		'src/modules/blog/domain/post.query.types.ts',
 		'src/modules/blog/domain/post.types.query.spec.ts',
 		'src/modules/blog/domain/infrastructure/post.query.ts',
 		'src/modules/blog/post.query.types.ts',
 	])('checks both roles and only the first layer in %s', filename => {
-		const result = lint({ filename, rules: ['file-role-folder'] })
+		const result = runOxlintFixture({ filename, rules: ['file-role-folder'] })
 
 		expect(result.status).toBe(1)
 		expect(result.diagnostics).toHaveLength(1)
@@ -202,8 +115,8 @@ describe('file-role-folder', () => {
 		)
 	})
 
-	it('reports each misplaced role in a two-role name', () => {
-		const result = lint({
+	test('reports each misplaced role in a two-role name', () => {
+		const result = runOxlintFixture({
 			filename: 'src/modules/blog/domain/post.client.query.ts',
 			rules: ['file-role-folder'],
 		})
@@ -215,7 +128,7 @@ describe('file-role-folder', () => {
 		])
 	})
 
-	it.each([
+	test.each([
 		'helper',
 		'config',
 		'constants',
@@ -227,7 +140,7 @@ describe('file-role-folder', () => {
 		'types',
 		'util',
 	])('allows the unbound %s role in domain', role => {
-		const result = lint({
+		const result = runOxlintFixture({
 			filename: `src/modules/blog/domain/post.${role}.ts`,
 			rules: ['file-role-folder'],
 		})
@@ -238,7 +151,7 @@ describe('file-role-folder', () => {
 })
 
 describe('module-layout', () => {
-	it.each([
+	test.each([
 		'src/modules/blog/domain/post.helper.ts',
 		'src/modules/blog/infrastructure/post.query.ts',
 		'src/modules/blog/presentation/nested/post.handler.ts',
@@ -251,18 +164,18 @@ describe('module-layout', () => {
 		'src/env.d.ts',
 		'scripts/tool.helper.ts',
 	])('accepts %s', filename => {
-		const result = lint({ filename, rules: ['module-layout'] })
+		const result = runOxlintFixture({ filename, rules: ['module-layout'] })
 
 		expect(result.status).toBe(0)
 		expect(result.diagnostics).toStrictEqual([])
 	})
 
-	it.each([
+	test.each([
 		'src/modules/orphan.helper.ts',
 		'src/lib/orphan.helper.ts',
 		'src/orphan.helper.ts',
 	])('rejects a file outside a module at %s', filename => {
-		const result = lint({ filename, rules: ['module-layout'] })
+		const result = runOxlintFixture({ filename, rules: ['module-layout'] })
 
 		expect(result.status).toBe(1)
 		expect(result.diagnostics).toStrictEqual([
@@ -274,10 +187,10 @@ describe('module-layout', () => {
 		])
 	})
 
-	it.each(['Blog', 'blog_module', '-blog', 'blog-', 'blog--module'])(
+	test.each(['Blog', 'blog_module', '-blog', 'blog-', 'blog--module'])(
 		'rejects the module name %s',
 		module => {
-			const result = lint({
+			const result = runOxlintFixture({
 				filename: `src/modules/${module}/domain/post.helper.ts`,
 				rules: ['module-layout'],
 			})
@@ -290,12 +203,12 @@ describe('module-layout', () => {
 		}
 	)
 
-	it.each([
+	test.each([
 		'src/modules/blog/post.helper.ts',
 		'src/modules/blog/lib/post.helper.ts',
 		'src/modules/blog/application/post.helper.ts',
 	])('rejects a file outside a layer at %s', filename => {
-		const result = lint({ filename, rules: ['module-layout'] })
+		const result = runOxlintFixture({ filename, rules: ['module-layout'] })
 
 		expect(result.status).toBe(1)
 		expect(result.diagnostics).toHaveLength(1)
@@ -304,8 +217,8 @@ describe('module-layout', () => {
 		)
 	})
 
-	it('reports both an invalid module name and a file at its root', () => {
-		const result = lint({
+	test('reports both an invalid module name and a file at its root', () => {
+		const result = runOxlintFixture({
 			filename: 'src/modules/BadName/post.helper.ts',
 			rules: ['module-layout'],
 		})
@@ -322,19 +235,22 @@ describe('module-layout', () => {
 })
 
 describe('sibling module compatibility', () => {
-	it.each(siblingPaths)('accepts %s with all file rules enabled', filename => {
-		const result = lint({
-			filename,
-			rules: ['file-role-suffix', 'file-role-folder', 'module-layout'],
-		})
+	test.each(siblingPaths)(
+		'accepts %s with all file rules enabled',
+		filename => {
+			const result = runOxlintFixture({
+				filename,
+				rules: ['file-role-suffix', 'file-role-folder', 'module-layout'],
+			})
 
-		expect(result.status).toBe(0)
-		expect(result.diagnostics).toStrictEqual([])
-	})
+			expect(result.status).toBe(0)
+			expect(result.diagnostics).toStrictEqual([])
+		}
+	)
 })
 
 describe('declaration-group-spacing', () => {
-	it.each([
+	test.each([
 		'const first = 1\nconst second = 2',
 		'const first = 1\n\n/** Separate group. */\nconst second = 2',
 		'const first = 1\n\n// Separate group.\nconst second = 2',
@@ -342,7 +258,7 @@ describe('declaration-group-spacing', () => {
 		'const { first } = value\n\nconst second = 2',
 		'function run() {\nconst first = 1\n\nconst second = 2\n}',
 	])('preserves allowed spacing in %s', code => {
-		const result = lint({
+		const result = runOxlintFixture({
 			filename: 'spacing.ts',
 			rules: ['declaration-group-spacing'],
 			code,
@@ -352,7 +268,7 @@ describe('declaration-group-spacing', () => {
 		expect(result.diagnostics).toStrictEqual([])
 	})
 
-	it.each([
+	test.each([
 		[
 			'const first = 1\n\nconst second = 2',
 			'const first = 1\nconst second = 2',
@@ -375,14 +291,14 @@ describe('declaration-group-spacing', () => {
 			rules: ['declaration-group-spacing'],
 			code,
 		}
-		const result = lint(options)
+		const result = runOxlintFixture(options)
 
 		expect(result.status).toBe(1)
 		expect(result.diagnostics).toHaveLength(1)
 		expect(result.diagnostics[0]?.code).toBe(
 			'mnigos(declaration-group-spacing)'
 		)
-		const fixed = lint({ ...options, fix: true })
+		const fixed = runOxlintFixture({ ...options, fix: true })
 
 		expect(fixed.status).toBe(0)
 		expect(fixed.diagnostics).toStrictEqual([])

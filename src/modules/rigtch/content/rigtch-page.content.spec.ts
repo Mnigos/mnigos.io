@@ -1,4 +1,3 @@
-import { describe, expect, test } from 'vitest'
 import { RIGTCH_PAGE } from './rigtch-page.content'
 
 describe('RIGTCH_PAGE', () => {

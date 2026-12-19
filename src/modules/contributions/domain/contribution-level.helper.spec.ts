@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest'
 import { getContributionLevel } from './contribution-level.helper'
 
 describe('getContributionLevel', () => {
-	it.each([
+	test.each([
 		[0, 0],
 		[1, 1],
 		[4, 1],
@@ -24,7 +23,7 @@ describe('getContributionLevel', () => {
 		expect(getContributionLevel(count)).toBe(expected)
 	})
 
-	it.each([
+	test.each([
 		[0, 0],
 		[1, 0],
 		[2, 1],

@@ -9,7 +9,6 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const script = fileURLToPath(new URL('check-files.ts', import.meta.url))
 const emDash = String.fromCodePoint(0x20_14)
@@ -50,7 +49,7 @@ describe('check-files', () => {
 		rmSync(repository, { recursive: true, force: true })
 	})
 
-	it.each([
+	test.each([
 		['em dash', emDash],
 		['en dash', enDash],
 	])('rejects a tracked %s with its path and line', (_name, dash) => {
@@ -63,7 +62,7 @@ describe('check-files', () => {
 		})
 	})
 
-	it('reports all offending lines once even when both dashes share a line', () => {
+	test('reports all offending lines once even when both dashes share a line', () => {
 		writeFixture(
 			'notes.md',
 			`first ${emDash} ${enDash}\nclean\nlast ${enDash}\n`
@@ -77,19 +76,19 @@ describe('check-files', () => {
 		})
 	})
 
-	it('passes a tracked clean file', () => {
+	test('passes a tracked clean file', () => {
 		writeFixture('notes.md', 'Plain text, hyphen-separated words.\n')
 
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('skips a binary file containing the dash bytes and a NUL', () => {
+	test('skips a binary file containing the dash bytes and a NUL', () => {
 		writeFixture('image.bin', Buffer.from(`${emDash}\0${enDash}`))
 
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('skips a tracked symlink even with an invalid component path and dash target', () => {
+	test('skips a tracked symlink even with an invalid component path and dash target', () => {
 		writeFixture('target.md', `contains ${emDash}`, false)
 		const link = 'src/components/BadName.astro'
 		const absoluteLink = join(repository, link)
@@ -101,20 +100,20 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('skips a deleted tracked file', () => {
+	test('skips a deleted tracked file', () => {
 		writeFixture('notes.md', `contains ${emDash}`)
 		rmSync(join(repository, 'notes.md'))
 
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('ignores untracked files containing a dash', () => {
+	test('ignores untracked files containing a dash', () => {
 		writeFixture('notes.md', `contains ${emDash} and ${enDash}`, false)
 
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it.each([
+	test.each([
 		'src/modules/blog/presentation/post-page.astro',
 		'src/modules/blog/presentation/cards/post-card.astro',
 		'src/pages/index.astro',
@@ -126,7 +125,7 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it.each([
+	test.each([
 		'src/modules/blog/presentation/PostCard.astro',
 		'src/modules/blog/domain/post-card.astro',
 		'src/components/post-card.astro',
@@ -142,7 +141,7 @@ describe('check-files', () => {
 		})
 	})
 
-	it('rejects tracked text-[13px] with its path and line', () => {
+	test('rejects tracked text-[13px] with its path and line', () => {
 		writeFixture(
 			'src/modules/blog/presentation/post-card.astro',
 			'<article>\n<p class="text-[13px]">Post</p>\n</article>\n'
@@ -156,7 +155,7 @@ describe('check-files', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		'max-xs:text-[11.5px]',
 		'grid-cols-[1fr_auto]',
 		'aria-[current=page]:text-ink',
@@ -192,7 +191,7 @@ describe('check-files', () => {
 		})
 	})
 
-	it('reports each arbitrary class in class:list with its line number', () => {
+	test('reports each arbitrary class in class:list with its line number', () => {
 		writeFixture(
 			'src/modules/blog/presentation/post-card.astro',
 			'<p class:list={["text-[13px] grid-cols-[1fr_auto]",\n\n\t`[&>dd]:pb-3`]} />\n'
@@ -208,7 +207,7 @@ describe('check-files', () => {
 		})
 	})
 
-	it.each([
+	test.each([
 		'const background = backgrounds[level]',
 		'const visibleWeeks = weeks.slice(fromWeek, toWeek)',
 		'const count = toWeek - fromWeek',
@@ -225,7 +224,7 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it.each([
+	test.each([
 		'text-caption/5.25',
 		'py-3.25',
 		'current-page:text-ink',
@@ -243,7 +242,7 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it.each([
+	test.each([
 		[
 			'src/styles/global.css',
 			"@custom-variant x (&[aria-current='page']);\n.text-example { @apply text-[13px]; }\n",
@@ -261,7 +260,7 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('ignores arbitrary classes in untracked source files', () => {
+	test('ignores arbitrary classes in untracked source files', () => {
 		writeFixture(
 			'src/modules/blog/presentation/post-card.astro',
 			'<p class="text-[13px]">Post</p>\n',
@@ -276,7 +275,7 @@ describe('check-files', () => {
 		expect(runCheck()).toStrictEqual({ status: 0, stdout: '', stderr: '' })
 	})
 
-	it('reports component paths, dashes and arbitrary classes together', () => {
+	test('reports component paths, dashes and arbitrary classes together', () => {
 		writeFixture(
 			'src/components/PostCard.astro',
 			`<p class="text-[13px]">Post ${emDash}</p>\n`

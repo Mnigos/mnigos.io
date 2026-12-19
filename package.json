@@ -10,6 +10,7 @@
     "check": "ultracite check && bun scripts/check-files.ts",
     "check:fix": "ultracite fix --unsafe",
     "test": "vitest run",
+    "skills:install": "bunx skills experimental_install --agent claude-code --agent codex",
     "contributions:refresh": "bun scripts/refresh-contributions.ts",
     "prepare": "husky",
     "astro": "astro"

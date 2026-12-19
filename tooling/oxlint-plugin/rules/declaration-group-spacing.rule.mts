@@ -1,4 +1,10 @@
 import { defineRule, type ESTree, type Fixer } from '@oxlint/plugins'
+import {
+	type GapItem,
+	getBlankRuns,
+	getGap,
+	removeBlankRuns,
+} from '../helpers/gap-spacing.helper.mts'
 
 type ProgramStatement = ESTree.Program['body'][number]
 
@@ -16,17 +22,10 @@ function isSingleLineConst(statement: ProgramStatement) {
 	)
 }
 
-function getBlankRuns(gap: ESTree.Span[]) {
-	return gap.flatMap((item, index) => {
-		const previous = gap[index - 1]
-
-		return previous && item.loc.start.line - previous.loc.end.line > 1
-			? [{ previous, item }]
-			: []
-	})
-}
-
-function hasOwnLineComment(previous: ProgramStatement, gap: ESTree.Span[]) {
+function hasOwnLineComment(
+	previous: ProgramStatement,
+	gap: readonly GapItem[]
+) {
 	return gap.some(
 		item =>
 			'type' in item &&
@@ -52,23 +51,10 @@ export const declarationGroupSpacingRule = defineRule({
 	create(context) {
 		const { sourceCode } = context
 
-		function getGap(
-			previous: ProgramStatement,
-			next: ProgramStatement
-		): ESTree.Span[] {
-			return [
-				previous,
-				...sourceCode.getTokensBetween(previous, next, {
-					includeComments: true,
-				}),
-				next,
-			]
-		}
-
 		function checkPair(previous: ProgramStatement, next: ProgramStatement) {
 			if (!(isSingleLineConst(previous) && isSingleLineConst(next))) return
 
-			const gap = getGap(previous, next)
+			const gap = getGap(sourceCode, previous, next)
 			const blankRuns = getBlankRuns(gap)
 
 			if (blankRuns.length === 0 || hasOwnLineComment(previous, gap)) return
@@ -76,19 +62,7 @@ export const declarationGroupSpacingRule = defineRule({
 			context.report({
 				node: next,
 				messageId: 'blankLineInDeclarationGroup',
-				fix: (fixer: Fixer) =>
-					blankRuns.map(({ previous: { end }, item }) => {
-						const whitespace = sourceCode.text.slice(end, item.start)
-						const newline = /\r\n?|\n/u.exec(whitespace)?.[0] ?? '\n'
-						const indentation = whitespace.slice(
-							whitespace.lastIndexOf('\n') + 1
-						)
-
-						return fixer.replaceTextRange(
-							[end, item.start],
-							`${newline}${indentation}`
-						)
-					}),
+				fix: (fixer: Fixer) => removeBlankRuns(fixer, sourceCode, blankRuns),
 			})
 		}
 

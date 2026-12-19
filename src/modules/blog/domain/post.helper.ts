@@ -8,6 +8,7 @@ export interface IdentifiedPost {
 	id: string
 }
 
+/** A copy of the posts with the newest one first. */
 export function sortNewestFirst<TPost extends DatedPost>(
 	posts: readonly TPost[]
 ) {
@@ -16,6 +17,7 @@ export function sortNewestFirst<TPost extends DatedPost>(
 	)
 }
 
+/** The date in US English with the month written out or abbreviated. */
 export function formatPostDate(date: Date, month: 'long' | 'short') {
 	return date.toLocaleDateString('en-US', {
 		year: 'numeric',
@@ -29,6 +31,7 @@ export function formatIsoDate(date: Date) {
 	return date.toISOString().slice(0, 10)
 }
 
+/** The reading time in whole minutes, at least one. */
 export function getReadingMinutes(body: string) {
 	const words = body.match(/\S+/gu)?.length ?? 0
 

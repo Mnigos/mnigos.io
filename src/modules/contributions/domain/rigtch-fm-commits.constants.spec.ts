@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import { getContributionLevel } from './contribution-level.helper'
 import {
 	RIGTCH_FM_FIRST_WEEK,
@@ -6,13 +5,13 @@ import {
 } from './rigtch-fm-commits.constants'
 
 describe('RIGTCH_FM_FIRST_WEEK', () => {
-	it('starts the strip on the first archived commit date', () => {
+	test('starts the strip on the first archived commit date', () => {
 		expect(RIGTCH_FM_FIRST_WEEK).toBe('2022-11-01')
 	})
 })
 
 describe('RIGTCH_FM_WEEKLY_THRESHOLDS', () => {
-	it.each([
+	test.each([
 		[0, 0],
 		[1, 1],
 		[4, 1],
